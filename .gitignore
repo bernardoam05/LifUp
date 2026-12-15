@@ -10,3 +10,6 @@ captures/
 *.jks
 *.jks.b64
 /password
+
+# Python bytecode (tools/blender)
+__pycache__/
