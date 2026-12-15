@@ -1,0 +1,2098 @@
+{
+  "outline": {
+    "width": 0.038,
+    "color": "#120A16"
+  },
+  "ranks": {
+    "NORMAL": {
+      "armor": 0,
+      "gems": 0,
+      "aura": 0.0,
+      "crown": false
+    },
+    "ELITE": {
+      "armor": 1,
+      "gems": 1,
+      "aura": 0.0,
+      "crown": false
+    },
+    "KNIGHT": {
+      "armor": 2,
+      "gems": 1,
+      "aura": 0.35,
+      "crown": false
+    },
+    "COMMANDER": {
+      "armor": 3,
+      "gems": 3,
+      "aura": 0.6,
+      "crown": false
+    },
+    "MARSHAL": {
+      "armor": 4,
+      "gems": 5,
+      "aura": 1.0,
+      "crown": true
+    }
+  },
+  "bases": {
+    "BEAST": {
+      "builder": "beast",
+      "source": "procedural: tilted ellipsoid torso + tapered swept tubes, tools/blender/echo_parts.py"
+    },
+    "MAGE": {
+      "builder": "mage",
+      "source": "procedural: lathed robe and hood, tools/blender/echo_parts.py"
+    },
+    "UNDEAD": {
+      "builder": "undead",
+      "source": "procedural: lathed tattered cloak and hood, tools/blender/echo_parts.py"
+    },
+    "SPIRIT": {
+      "builder": "spirit",
+      "source": "procedural: lathed flame teardrop, tools/blender/echo_parts.py"
+    },
+    "WARRIOR": {
+      "builder": "warrior",
+      "source": "procedural: lathed armour and helm, tools/blender/echo_parts.py"
+    },
+    "CONSTRUCT": {
+      "builder": "construct",
+      "source": "procedural: bevelled boxes, tools/blender/echo_parts.py"
+    },
+    "ELEMENTAL": {
+      "builder": "elemental",
+      "source": "procedural: lathed vortex + orb, tools/blender/echo_parts.py"
+    },
+    "ANCIENT": {
+      "builder": "ancient",
+      "source": "procedural: bevelled stone slab, tools/blender/echo_parts.py"
+    },
+    "ARTISAN": {
+      "builder": "artisan",
+      "source": "procedural: ellipsoid body + hood, tools/blender/echo_parts.py"
+    },
+    "ASSASSIN": {
+      "builder": "assassin",
+      "source": "procedural: lathed cloak and pointed hood, tools/blender/echo_parts.py"
+    },
+    "TANK": {
+      "builder": "tank",
+      "source": "procedural: lathed barrel + tower shield, tools/blender/echo_parts.py"
+    },
+    "EXPLORER": {
+      "builder": "explorer",
+      "source": "procedural: lathed poncho, hood and hat, tools/blender/echo_parts.py"
+    }
+  },
+  "echoes": [
+    {
+      "id": "rust_hound",
+      "class": "BEAST",
+      "palette": {
+        "body": "#2A1410",
+        "accent": "#FF8A1A",
+        "metal": "#7A5A48"
+      },
+      "parts": {
+        "body": "quadruped",
+        "ears": "pointed",
+        "tail": "bushy",
+        "eyes": "round",
+        "skin": "cracks"
+      }
+    },
+    {
+      "id": "storm_witch",
+      "class": "MAGE",
+      "palette": {
+        "body": "#4A55C8",
+        "accent": "#9FF3FF",
+        "metal": "#C9D4F2",
+        "fog": "#6F7FC4"
+      },
+      "parts": {
+        "hat": "witch",
+        "eyes": "round",
+        "staff": "orb",
+        "aura": "fog"
+      },
+      "light": {
+        "fill": 0.35
+      }
+    },
+    {
+      "id": "wraith_commander",
+      "class": "UNDEAD",
+      "palette": {
+        "body": "#3D3F78",
+        "accent": "#7CFFB8",
+        "metal": "#C7C2B0"
+      },
+      "parts": {
+        "horns": "swept",
+        "eyes": "slit",
+        "hands": "claws",
+        "aura": "wisps"
+      }
+    },
+    {
+      "id": "lantern_wisp",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#3FB7A8",
+        "accent": "#FFE27A",
+        "metal": "#8A6A3A"
+      },
+      "parts": {
+        "eyes": "round",
+        "lantern": true
+      }
+    },
+    {
+      "id": "cursed_samurai",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#9E1B2B",
+        "accent": "#FF4A4A",
+        "metal": "#D9A441"
+      },
+      "parts": {
+        "helm": "kabuto",
+        "weapon": "katana",
+        "eyes": "slit"
+      }
+    },
+    {
+      "id": "crystal_golem",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#3B4A6B",
+        "accent": "#7FE7FF",
+        "metal": "#9AA6C2"
+      },
+      "parts": {
+        "skin": "crystal",
+        "eyes": "round"
+      }
+    },
+    {
+      "id": "storm_herald",
+      "class": "ELEMENTAL",
+      "palette": {
+        "body": "#2E5BBA",
+        "accent": "#FFE45C",
+        "metal": "#C9D4F2",
+        "cloud": "#3E4660"
+      },
+      "parts": {
+        "element": "storm",
+        "eyes": "round"
+      }
+    },
+    {
+      "id": "monolith",
+      "class": "ANCIENT",
+      "palette": {
+        "body": "#4A4458",
+        "accent": "#B78CFF",
+        "metal": "#D8C9A0"
+      },
+      "parts": {
+        "eyes": "round"
+      }
+    },
+    {
+      "id": "shadow_blacksmith",
+      "class": "ARTISAN",
+      "palette": {
+        "body": "#5A4A6A",
+        "accent": "#FF8A3D",
+        "metal": "#8C8F99",
+        "apron": "#6B4A3A"
+      },
+      "parts": {
+        "tool": "hammer",
+        "eyes": "round"
+      },
+      "shape": {
+        "height": 1.0,
+        "width": 1.1,
+        "head": 1.0
+      }
+    },
+    {
+      "id": "shadow_mercenary",
+      "class": "ASSASSIN",
+      "palette": {
+        "body": "#2A2440",
+        "accent": "#FF4FA3",
+        "metal": "#C9CCD8",
+        "scarf": "#7A2A55"
+      },
+      "parts": {
+        "weapon": "daggers",
+        "scarf": true,
+        "eyes": "slit"
+      }
+    },
+    {
+      "id": "glad_juggernaut",
+      "class": "TANK",
+      "palette": {
+        "body": "#8A5A2A",
+        "accent": "#FFD27A",
+        "metal": "#C9A15A"
+      },
+      "parts": {
+        "shield": "tower",
+        "eyes": "slit"
+      }
+    },
+    {
+      "id": "pilgrim",
+      "class": "EXPLORER",
+      "palette": {
+        "body": "#4E7A4A",
+        "accent": "#FFE08A",
+        "metal": "#B08850",
+        "hat": "#6B4A30"
+      },
+      "parts": {
+        "staff": "lantern",
+        "eyes": "round"
+      }
+    },
+    {
+      "id": "astral_moth",
+      "class": "BEAST",
+      "palette": {
+        "body": "#3A2A6A",
+        "accent": "#7FF5FF",
+        "metal": "#C9C2F0",
+        "second": "#6B4FC8"
+      },
+      "parts": {
+        "body": "insect",
+        "insect": "moth",
+        "skin": "stars"
+      }
+    },
+    {
+      "id": "shadow_rat_king",
+      "class": "BEAST",
+      "palette": {
+        "body": "#5A5060",
+        "accent": "#FFD24A",
+        "metal": "#C9A15A",
+        "second": "#E8A0B4"
+      },
+      "parts": {
+        "body": "quadruped",
+        "ears": "mouse",
+        "tail": "rat",
+        "hat": "tiara"
+      }
+    },
+    {
+      "id": "swamp_troll",
+      "class": "BEAST",
+      "palette": {
+        "body": "#4F7A3A",
+        "accent": "#C8FF5A",
+        "metal": "#D8CFA0",
+        "pattern": "#2E4A22",
+        "second": "#8FAE6A"
+      },
+      "parts": {
+        "body": "brute",
+        "ears": "pointed",
+        "tusks": true,
+        "skin": "spots",
+        "hold": "mace"
+      }
+    },
+    {
+      "id": "glad_minotaur",
+      "class": "BEAST",
+      "palette": {
+        "body": "#7A3A22",
+        "accent": "#FF7A3A",
+        "metal": "#E8DCC0",
+        "second": "#A86A4A",
+        "horn": "#E8DCC0"
+      },
+      "parts": {
+        "body": "brute",
+        "ears": "none",
+        "horns": "bull",
+        "hold": "axe",
+        "orbit": "chains"
+      }
+    },
+    {
+      "id": "venom_weaver",
+      "class": "BEAST",
+      "palette": {
+        "body": "#2E2238",
+        "accent": "#9CFF4A",
+        "metal": "#B8F07A",
+        "pattern": "#5A1E6A",
+        "second": "#9CFF4A"
+      },
+      "parts": {
+        "body": "arachnid",
+        "skin": "spots"
+      }
+    },
+    {
+      "id": "wendigo",
+      "class": "BEAST",
+      "palette": {
+        "body": "#C9C2B4",
+        "accent": "#8FE8FF",
+        "metal": "#5A4A3A",
+        "second": "#8A8070",
+        "horn": "#4A3A2A"
+      },
+      "parts": {
+        "body": "brute",
+        "ears": "none",
+        "horns": "antlers",
+        "eyes": "slit",
+        "orbit": "snow"
+      }
+    },
+    {
+      "id": "manticore",
+      "class": "BEAST",
+      "palette": {
+        "body": "#C2873A",
+        "accent": "#FF4A6A",
+        "metal": "#6A3A2A",
+        "second": "#8A3A2A"
+      },
+      "parts": {
+        "body": "quadruped",
+        "ears": "round",
+        "mane": true,
+        "tail": "scorpion",
+        "wings": "bat"
+      }
+    },
+    {
+      "id": "cerberus",
+      "class": "BEAST",
+      "palette": {
+        "body": "#2A2230",
+        "accent": "#FF5A2A",
+        "metal": "#8A6A5A",
+        "pattern": "#120A14",
+        "second": "#FF5A2A"
+      },
+      "parts": {
+        "body": "quadruped",
+        "heads": 3,
+        "ears": "pointed",
+        "tail": "spiked",
+        "skin": "scales"
+      }
+    },
+    {
+      "id": "white_tiger_lord",
+      "class": "BEAST",
+      "palette": {
+        "body": "#EEF0F8",
+        "accent": "#7FC8FF",
+        "metal": "#C9D4F2",
+        "pattern": "#1E2232",
+        "second": "#EEF0F8"
+      },
+      "parts": {
+        "body": "quadruped",
+        "ears": "round",
+        "tail": "rat",
+        "skin": "stripes"
+      }
+    },
+    {
+      "id": "quest_boss_cave_spider_matriarch",
+      "class": "BEAST",
+      "palette": {
+        "body": "#6A4A2A",
+        "accent": "#FFB040",
+        "metal": "#E8C080",
+        "pattern": "#3A2412",
+        "second": "#FFB040"
+      },
+      "parts": {
+        "body": "arachnid",
+        "eyes": "three",
+        "skin": "bands",
+        "hat": "tiara"
+      }
+    },
+    {
+      "id": "quest_boss_ant_worker_prime",
+      "class": "BEAST",
+      "palette": {
+        "body": "#8A2E1E",
+        "accent": "#FFC23A",
+        "metal": "#D8A060",
+        "second": "#FFC23A"
+      },
+      "parts": {
+        "body": "insect",
+        "insect": "ant",
+        "orbit": "leaves"
+      }
+    },
+    {
+      "id": "quest_boss_tarantula",
+      "class": "BEAST",
+      "palette": {
+        "body": "#3A2A2A",
+        "accent": "#FF6AD5",
+        "metal": "#C9A15A",
+        "pattern": "#8A4A2A",
+        "second": "#FF6AD5",
+        "hat": "#5A1E6A"
+      },
+      "parts": {
+        "body": "arachnid",
+        "skin": "stripes",
+        "hat": "turban"
+      }
+    },
+    {
+      "id": "quest_boss_titan_ape",
+      "class": "BEAST",
+      "palette": {
+        "body": "#3E3A46",
+        "accent": "#FFA23A",
+        "metal": "#C9C2B4",
+        "second": "#8A7A70"
+      },
+      "parts": {
+        "body": "brute",
+        "ears": "round",
+        "orbit": "embers"
+      }
+    },
+    {
+      "id": "easter_hare_shadow",
+      "class": "BEAST",
+      "palette": {
+        "body": "#F2D6E8",
+        "accent": "#FF7AB8",
+        "metal": "#FFD24A",
+        "second": "#FFE58A"
+      },
+      "parts": {
+        "body": "quadruped",
+        "ears": "long",
+        "tail": "stub",
+        "legs": "long",
+        "hat": "flowers"
+      }
+    },
+    {
+      "id": "shadow_dragon",
+      "class": "BEAST",
+      "palette": {
+        "body": "#4A2A7A",
+        "accent": "#FF7AF0",
+        "metal": "#E8C8FF",
+        "pattern": "#24123E",
+        "second": "#7A4AB8",
+        "horn": "#E8C8FF"
+      },
+      "parts": {
+        "body": "quadruped",
+        "ears": "none",
+        "horns": "swept",
+        "wings": "dragon",
+        "tail": "spiked",
+        "skin": "scales"
+      }
+    },
+    {
+      "id": "dawn_lark",
+      "class": "BEAST",
+      "palette": {
+        "body": "#E89A4A",
+        "accent": "#FFE58A",
+        "metal": "#F2B040",
+        "second": "#FFD6A0"
+      },
+      "parts": {
+        "body": "bird",
+        "crest": "tuft",
+        "orbit": "stars"
+      }
+    },
+    {
+      "id": "phoenix_chick",
+      "class": "BEAST",
+      "palette": {
+        "body": "#E8502A",
+        "accent": "#FFD23A",
+        "metal": "#FFB030",
+        "second": "#FFB030"
+      },
+      "parts": {
+        "body": "bird",
+        "crest": "fan",
+        "orbit": "embers"
+      }
+    },
+    {
+      "id": "ashen_phoenix",
+      "class": "BEAST",
+      "palette": {
+        "body": "#4A4048",
+        "accent": "#FF8A2A",
+        "metal": "#E8D0B0",
+        "second": "#FF8A2A"
+      },
+      "parts": {
+        "body": "bird",
+        "crest": "fan",
+        "wings": "fire",
+        "skin": "cracks"
+      }
+    },
+    {
+      "id": "caravan_mule",
+      "class": "BEAST",
+      "palette": {
+        "body": "#8A6A4A",
+        "accent": "#8FE0A0",
+        "metal": "#C9A15A",
+        "second": "#B84A3A"
+      },
+      "parts": {
+        "body": "quadruped",
+        "ears": "long",
+        "tail": "thin",
+        "legs": "long",
+        "back": "pack"
+      }
+    },
+    {
+      "id": "god_servant",
+      "class": "MAGE",
+      "palette": {
+        "body": "#B87A3A",
+        "accent": "#FFE08A",
+        "metal": "#E8C070"
+      },
+      "parts": {
+        "eyes": "closed",
+        "hold": "scroll",
+        "hat": "laurel"
+      },
+      "shape": {
+        "height": 0.9,
+        "width": 0.95,
+        "head": 1.12
+      }
+    },
+    {
+      "id": "forgotten_mage",
+      "class": "MAGE",
+      "palette": {
+        "body": "#5A5A6A",
+        "accent": "#C9B8FF",
+        "metal": "#B8B0C8",
+        "beard": "#C8C4BC"
+      },
+      "parts": {
+        "hat": "witch",
+        "hold": "staff_crook",
+        "orbit": "pages",
+        "beard": true
+      },
+      "shape": {
+        "height": 1.12,
+        "width": 0.88,
+        "head": 0.92
+      }
+    },
+    {
+      "id": "blind_seer",
+      "class": "MAGE",
+      "palette": {
+        "body": "#3A4A6A",
+        "accent": "#FFFFFF",
+        "metal": "#C9D4F2",
+        "second": "#C8324A"
+      },
+      "parts": {
+        "blindfold": true,
+        "eyes": "three",
+        "hold": "staff_crystal"
+      },
+      "shape": {
+        "height": 1.05,
+        "width": 0.9,
+        "head": 1.0
+      }
+    },
+    {
+      "id": "astral_weaver",
+      "class": "MAGE",
+      "palette": {
+        "body": "#2A2A6A",
+        "accent": "#FFE27A",
+        "metal": "#C9C2F0"
+      },
+      "parts": {
+        "hat": "witch",
+        "hold": "wand",
+        "orbit": "stars",
+        "orbit_n": 5
+      },
+      "shape": {
+        "height": 1.15,
+        "width": 0.85,
+        "head": 1.05
+      }
+    },
+    {
+      "id": "plague_doctor",
+      "class": "MAGE",
+      "palette": {
+        "body": "#2A2A2E",
+        "accent": "#9CFF7A",
+        "metal": "#8A8A8A",
+        "hat": "#1A1A1E"
+      },
+      "parts": {
+        "hat": "plague",
+        "hold": "flask",
+        "eyes": "round"
+      },
+      "shape": {
+        "height": 1.2,
+        "width": 0.82,
+        "head": 0.9
+      }
+    },
+    {
+      "id": "abyss_warlock",
+      "class": "MAGE",
+      "palette": {
+        "body": "#1E3A5A",
+        "accent": "#4AF0FF",
+        "metal": "#7AA8C8",
+        "horn": "#2A4A5A"
+      },
+      "parts": {
+        "horns": "ram",
+        "hold": "staff_orb",
+        "orbit": "bubbles"
+      },
+      "shape": {
+        "height": 1.05,
+        "width": 1.1,
+        "head": 0.95
+      }
+    },
+    {
+      "id": "dark_alchemist_shadow",
+      "class": "MAGE",
+      "palette": {
+        "body": "#4A2A4A",
+        "accent": "#FF6AE0",
+        "metal": "#C9A15A",
+        "hat": "#2A1A2A"
+      },
+      "parts": {
+        "hat": "top",
+        "hold": "flask",
+        "hold_l": "flask",
+        "back": "tank"
+      },
+      "shape": {
+        "height": 0.92,
+        "width": 1.15,
+        "head": 1.0
+      }
+    },
+    {
+      "id": "mind_flayer",
+      "class": "MAGE",
+      "palette": {
+        "body": "#5A3A7A",
+        "accent": "#E87AFF",
+        "metal": "#B8A0C8"
+      },
+      "parts": {
+        "eyes": "single",
+        "orbit": "runes",
+        "hat": "hood_point"
+      },
+      "shape": {
+        "height": 1.1,
+        "width": 0.9,
+        "head": 1.25
+      }
+    },
+    {
+      "id": "quest_boss_polyglot_trial",
+      "class": "MAGE",
+      "palette": {
+        "body": "#C8A050",
+        "accent": "#4AD8FF",
+        "metal": "#F2D07A",
+        "hat": "#3A6AB8",
+        "second": "#3A6AB8"
+      },
+      "parts": {
+        "hat": "turban",
+        "ears": "pointed",
+        "hold": "scroll",
+        "orbit": "runes"
+      },
+      "shape": {
+        "height": 0.95,
+        "width": 1.15,
+        "head": 1.1
+      }
+    },
+    {
+      "id": "quest_boss_memory_labyrinth",
+      "class": "MAGE",
+      "palette": {
+        "body": "#3E2E6A",
+        "accent": "#FFD24A",
+        "metal": "#E8C080",
+        "second": "#6A5AA0"
+      },
+      "parts": {
+        "ears": "tufts",
+        "hold": "book",
+        "orbit": "pages",
+        "eyes": "round"
+      },
+      "shape": {
+        "height": 0.85,
+        "width": 1.2,
+        "head": 1.22
+      }
+    },
+    {
+      "id": "quest_boss_cold_philosopher",
+      "class": "MAGE",
+      "palette": {
+        "body": "#E8EEF6",
+        "accent": "#8FD8FF",
+        "metal": "#B8C8DA",
+        "beard": "#FFFFFF",
+        "second": "#C8D8E8"
+      },
+      "parts": {
+        "ears": "round",
+        "beard": true,
+        "hold": "scroll",
+        "orbit": "snow"
+      },
+      "shape": {
+        "height": 1.1,
+        "width": 1.3,
+        "head": 0.9
+      }
+    },
+    {
+      "id": "silent_monk",
+      "class": "MAGE",
+      "palette": {
+        "body": "#8A1E2A",
+        "accent": "#FFD27A",
+        "metal": "#C9A15A"
+      },
+      "parts": {
+        "eyes": "closed",
+        "hold": "bell",
+        "orbit": "wisps",
+        "hat": "hood_point"
+      },
+      "shape": {
+        "height": 0.82,
+        "width": 1.0,
+        "head": 1.15
+      }
+    },
+    {
+      "id": "riddle_sage",
+      "class": "MAGE",
+      "palette": {
+        "body": "#3A6A4A",
+        "accent": "#B8FF7A",
+        "metal": "#C9A15A",
+        "hat": "#2A4A34",
+        "beard": "#D8D0C0"
+      },
+      "parts": {
+        "hat": "wide",
+        "beard": true,
+        "hold": "staff_moon",
+        "orbit": "cards"
+      },
+      "shape": {
+        "height": 1.15,
+        "width": 0.92,
+        "head": 0.95
+      }
+    },
+    {
+      "id": "choir_conductor",
+      "class": "MAGE",
+      "palette": {
+        "body": "#5A1E3A",
+        "accent": "#FFD8F0",
+        "metal": "#F2D07A",
+        "second": "#C8324A"
+      },
+      "parts": {
+        "hold": "wand",
+        "orbit": "notes",
+        "orbit_n": 5,
+        "back": "cape"
+      },
+      "shape": {
+        "height": 1.22,
+        "width": 0.86,
+        "head": 0.9
+      }
+    },
+    {
+      "id": "god_scripture",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#5A2A1E",
+        "accent": "#FF5A4A",
+        "metal": "#C9A15A"
+      },
+      "parts": {
+        "form": "book",
+        "orbit": "runes"
+      }
+    },
+    {
+      "id": "banshee",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#2A4A6A",
+        "accent": "#9FF3FF",
+        "metal": "#C9D4F2"
+      },
+      "parts": {
+        "eyes": "slit",
+        "orbit": "bubbles",
+        "hat": "hood_point"
+      }
+    },
+    {
+      "id": "shadow_treasury_haunter",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#3A5A3A",
+        "accent": "#FFD24A",
+        "metal": "#C9A15A",
+        "hat": "#1E2A1E"
+      },
+      "parts": {
+        "orbit": "coins",
+        "orbit_n": 5,
+        "hold": "coin_bag",
+        "hat": "top"
+      }
+    },
+    {
+      "id": "phantom_vizier",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#3A2A6A",
+        "accent": "#FFD27A",
+        "metal": "#E8C070",
+        "hat": "#E8E0F0",
+        "beard": "#C8C0E0"
+      },
+      "parts": {
+        "form": "robed",
+        "hat": "turban",
+        "hold": "scales",
+        "beard": true
+      }
+    },
+    {
+      "id": "shadow_wisp",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#3A2AB8",
+        "accent": "#7FFFFF",
+        "metal": "#8AA8D8"
+      },
+      "parts": {
+        "orbit": "wisps",
+        "orbit_n": 3,
+        "eyes": "slit"
+      }
+    },
+    {
+      "id": "dawn_warden",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#E8A04A",
+        "accent": "#FFF2A0",
+        "metal": "#F2C060"
+      },
+      "parts": {
+        "back": "sun_disc",
+        "hold": "spear"
+      }
+    },
+    {
+      "id": "sleep_warden",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#4A4A8A",
+        "accent": "#C8D8FF",
+        "metal": "#E8E0F0",
+        "hat": "#2A2A5A"
+      },
+      "parts": {
+        "eyes": "closed",
+        "hat": "nightcap",
+        "hold": "staff_moon",
+        "orbit": "moons"
+      }
+    },
+    {
+      "id": "lvl_season_warden",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#6A8A3A",
+        "accent": "#FFB8E0",
+        "metal": "#C9A15A",
+        "second": "#FF8AC8",
+        "horn": "#7A5A3A"
+      },
+      "parts": {
+        "hat": "flowers",
+        "orbit": "leaves",
+        "orbit_n": 5,
+        "horns": "antlers"
+      }
+    },
+    {
+      "id": "penitent_monk",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#7A6A5A",
+        "accent": "#FFE8B0",
+        "metal": "#C9A15A"
+      },
+      "parts": {
+        "form": "robed",
+        "eyes": "closed",
+        "hold": "lantern",
+        "hat": "hood_point"
+      }
+    },
+    {
+      "id": "sunrise_herald",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#E86A3A",
+        "accent": "#FFE08A",
+        "metal": "#F2C060",
+        "second": "#FFB070"
+      },
+      "parts": {
+        "hold": "trumpet",
+        "wings": "feather"
+      }
+    },
+    {
+      "id": "absolver",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#E8E4F4",
+        "accent": "#FFE9A0",
+        "metal": "#F2D07A"
+      },
+      "parts": {
+        "form": "robed",
+        "hat": "halo",
+        "wings": "angel",
+        "eyes": "closed"
+      }
+    },
+    {
+      "id": "blossom_dryad",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#5AA86A",
+        "accent": "#FF9AD5",
+        "metal": "#8A6A3A",
+        "second": "#FFB8E0"
+      },
+      "parts": {
+        "hat": "flowers",
+        "orbit": "petals",
+        "wings": "petal"
+      }
+    },
+    {
+      "id": "festival_jester",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#C8324A",
+        "accent": "#FFE27A",
+        "metal": "#F2D07A",
+        "hat": "#5A2AB8"
+      },
+      "parts": {
+        "hat": "jester",
+        "orbit": "cards",
+        "hold": "mask"
+      }
+    },
+    {
+      "id": "eternal_link",
+      "class": "SPIRIT",
+      "palette": {
+        "body": "#4A8AB8",
+        "accent": "#FF8AD8",
+        "metal": "#E8E0F0"
+      },
+      "parts": {
+        "orbit": "hearts",
+        "hold": "chain",
+        "wings": "angel"
+      }
+    },
+    {
+      "id": "glad_recruit",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#8A6A4A",
+        "accent": "#FFC86A",
+        "metal": "#B8B0A0"
+      },
+      "parts": {
+        "hold": "sword",
+        "hold_l": "round_shield"
+      },
+      "shape": {
+        "height": 0.85,
+        "width": 0.95,
+        "head": 1.2
+      }
+    },
+    {
+      "id": "crimson_knight",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#2A2430",
+        "accent": "#FF4A5A",
+        "metal": "#5A5068",
+        "second": "#8A1A2A"
+      },
+      "parts": {
+        "hold": "greatsword",
+        "back": "cape",
+        "eyes": "visor"
+      },
+      "shape": {
+        "height": 1.15,
+        "width": 1.1,
+        "head": 0.9
+      }
+    },
+    {
+      "id": "glad_god",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#E8C070",
+        "accent": "#FFF2A0",
+        "metal": "#F2D07A",
+        "second": "#C8324A"
+      },
+      "parts": {
+        "hat": "laurel",
+        "hold": "greatsword",
+        "back": "cape"
+      },
+      "shape": {
+        "height": 1.22,
+        "width": 1.15,
+        "head": 0.92
+      }
+    },
+    {
+      "id": "calendar_knight",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#3A5A8A",
+        "accent": "#8FE8FF",
+        "metal": "#C9D4F2",
+        "second": "#E8E0D0"
+      },
+      "parts": {
+        "hold": "sword",
+        "hold_l": "round_shield",
+        "back": "flag"
+      },
+      "shape": {
+        "height": 1.05,
+        "width": 1.0,
+        "head": 1.0
+      }
+    },
+    {
+      "id": "calendar_marshal",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#2A3A6A",
+        "accent": "#FFD24A",
+        "metal": "#E8C070",
+        "second": "#3A6AB8"
+      },
+      "parts": {
+        "hold": "spear",
+        "back": "cape",
+        "orbit": "pages"
+      },
+      "shape": {
+        "height": 1.18,
+        "width": 1.05,
+        "head": 0.95
+      }
+    },
+    {
+      "id": "quest_boss_goblin_warlord",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#5A8A3A",
+        "accent": "#FFB03A",
+        "metal": "#8A7A60",
+        "second": "#6FA84A",
+        "horn": "#E8DCC0"
+      },
+      "parts": {
+        "ears": "pointed",
+        "hold": "axe",
+        "horns": "small"
+      },
+      "shape": {
+        "height": 0.85,
+        "width": 1.12,
+        "head": 1.25
+      }
+    },
+    {
+      "id": "quest_boss_stoic_challenge",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#6A6A78",
+        "accent": "#8FFFD8",
+        "metal": "#9AA0A8",
+        "second": "#4A4A58",
+        "horn": "#4A4A58"
+      },
+      "parts": {
+        "wings": "bat",
+        "horns": "ram",
+        "eyes": "slit"
+      },
+      "shape": {
+        "height": 0.95,
+        "width": 1.3,
+        "head": 1.0
+      }
+    },
+    {
+      "id": "quest_boss_blood_knight",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#5A0A1A",
+        "accent": "#FF3A4A",
+        "metal": "#C8C0C8",
+        "second": "#2A0A10",
+        "horn": "#C8C0C8"
+      },
+      "parts": {
+        "hold": "sword",
+        "back": "cape",
+        "eyes": "slit",
+        "horns": "small"
+      },
+      "shape": {
+        "height": 1.2,
+        "width": 0.9,
+        "head": 0.92
+      }
+    },
+    {
+      "id": "shieldbreaker",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#7A4A2A",
+        "accent": "#FF8A3A",
+        "metal": "#9AA0A8"
+      },
+      "parts": {
+        "hold": "hammer",
+        "eyes": "slit"
+      },
+      "shape": {
+        "height": 0.95,
+        "width": 1.28,
+        "head": 0.95
+      }
+    },
+    {
+      "id": "lvl_centurion",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#8A2A2A",
+        "accent": "#FFD27A",
+        "metal": "#E8C070",
+        "second": "#E83A3A"
+      },
+      "parts": {
+        "hat": "helmet_crest",
+        "hold": "spear",
+        "hold_l": "round_shield"
+      },
+      "shape": {
+        "height": 1.12,
+        "width": 1.15,
+        "head": 0.95
+      }
+    },
+    {
+      "id": "harbour_warden",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#2A4A6A",
+        "accent": "#7FE7FF",
+        "metal": "#B8C8DA",
+        "hat": "#1E2A3A"
+      },
+      "parts": {
+        "hold": "anchor",
+        "hat": "tricorn"
+      },
+      "shape": {
+        "height": 1.0,
+        "width": 1.18,
+        "head": 1.0
+      }
+    },
+    {
+      "id": "town_crier",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#3A6A4A",
+        "accent": "#FFE08A",
+        "metal": "#E8C070",
+        "hat": "#2A3A2E"
+      },
+      "parts": {
+        "hold": "bell",
+        "hat": "top",
+        "hold_l": "scroll"
+      },
+      "shape": {
+        "height": 1.1,
+        "width": 0.85,
+        "head": 1.12
+      }
+    },
+    {
+      "id": "oath_companion",
+      "class": "WARRIOR",
+      "palette": {
+        "body": "#B85A7A",
+        "accent": "#FFE9A0",
+        "metal": "#F2E0E8"
+      },
+      "parts": {
+        "hold": "sword",
+        "hold_l": "round_shield",
+        "orbit": "hearts"
+      },
+      "shape": {
+        "height": 0.92,
+        "width": 1.0,
+        "head": 1.1
+      }
+    },
+    {
+      "id": "auto_pawn",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#C8A060",
+        "accent": "#7FE7FF",
+        "metal": "#8A6A3A"
+      },
+      "parts": {
+        "form": "pawn"
+      }
+    },
+    {
+      "id": "auto_scout",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#5A6A7A",
+        "accent": "#FF5A5A",
+        "metal": "#C9D4F2"
+      },
+      "parts": {
+        "form": "orb",
+        "eyes": "single"
+      }
+    },
+    {
+      "id": "auto_clockwork",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#B87A3A",
+        "accent": "#FFE27A",
+        "metal": "#E8C070"
+      },
+      "parts": {
+        "form": "golem",
+        "back": "gear",
+        "eyes": "round"
+      }
+    },
+    {
+      "id": "auto_prime",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#2A2A3A",
+        "accent": "#7AF0FF",
+        "metal": "#E8C070"
+      },
+      "parts": {
+        "form": "golem",
+        "back": "gear",
+        "orbit": "runes",
+        "eyes": "visor"
+      }
+    },
+    {
+      "id": "hired_golem",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#7A6A5A",
+        "accent": "#8FE0A0",
+        "metal": "#C9A15A"
+      },
+      "parts": {
+        "form": "golem",
+        "hold": "coin_bag",
+        "eyes": "round"
+      }
+    },
+    {
+      "id": "quest_boss_stone_golem_shard",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#5A5A62",
+        "accent": "#FFB03A",
+        "metal": "#9AA0A8"
+      },
+      "parts": {
+        "form": "golem",
+        "skin": "crystal",
+        "eyes": "single"
+      }
+    },
+    {
+      "id": "auto_titan",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#6A5A4A",
+        "accent": "#FF8A3A",
+        "metal": "#9AA0A8"
+      },
+      "parts": {
+        "form": "golem",
+        "orbit": "gears",
+        "hold": "hammer",
+        "eyes": "visor"
+      }
+    },
+    {
+      "id": "windup_top",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#C8324A",
+        "accent": "#FFE27A",
+        "metal": "#F2D07A"
+      },
+      "parts": {
+        "form": "top"
+      }
+    },
+    {
+      "id": "living_vault",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#4A5A6A",
+        "accent": "#FFD24A",
+        "metal": "#C9A15A"
+      },
+      "parts": {
+        "form": "vault",
+        "orbit": "coins"
+      }
+    },
+    {
+      "id": "iron_notary",
+      "class": "CONSTRUCT",
+      "palette": {
+        "body": "#3A3A44",
+        "accent": "#8FE8FF",
+        "metal": "#C9C2B4",
+        "hat": "#1E1E24"
+      },
+      "parts": {
+        "form": "pawn",
+        "hat": "top",
+        "hold": "quill",
+        "orbit": "pages"
+      }
+    },
+    {
+      "id": "bone_collector",
+      "class": "UNDEAD",
+      "palette": {
+        "body": "#4A4A3A",
+        "accent": "#D8FF7A",
+        "metal": "#E8E0C8"
+      },
+      "parts": {
+        "orbit": "bones",
+        "hold": "coin_bag"
+      }
+    },
+    {
+      "id": "vampire_lord",
+      "class": "UNDEAD",
+      "palette": {
+        "body": "#3A0A1A",
+        "accent": "#FF3A5A",
+        "metal": "#C8C0C8",
+        "hat": "#1A0A10",
+        "second": "#8A0A2A"
+      },
+      "parts": {
+        "hat": "top",
+        "back": "cape",
+        "eyes": "slit"
+      }
+    },
+    {
+      "id": "dark_cavalry",
+      "class": "UNDEAD",
+      "palette": {
+        "body": "#2A2A3A",
+        "accent": "#7AB8FF",
+        "metal": "#9AA0A8",
+        "second": "#3A5AB8"
+      },
+      "parts": {
+        "hat": "helmet_crest",
+        "hold": "spear"
+      }
+    },
+    {
+      "id": "crypt_guardian",
+      "class": "UNDEAD",
+      "palette": {
+        "body": "#3E3E4E",
+        "accent": "#FFA24A",
+        "metal": "#A8A8B0"
+      },
+      "parts": {
+        "hold": "sword",
+        "hold_l": "round_shield",
+        "eyes": "single"
+      }
+    },
+    {
+      "id": "quest_boss_lich_king",
+      "class": "UNDEAD",
+      "palette": {
+        "body": "#2A1E4A",
+        "accent": "#C88AFF",
+        "metal": "#E8E0C8"
+      },
+      "parts": {
+        "hold": "staff_crystal",
+        "orbit": "runes",
+        "horns": "ram",
+        "hands": "claws"
+      }
+    },
+    {
+      "id": "soul_reaper",
+      "class": "UNDEAD",
+      "palette": {
+        "body": "#1A1A24",
+        "accent": "#FF5A7A",
+        "metal": "#C8C8D0"
+      },
+      "parts": {
+        "hold": "scythe",
+        "hat": "hood_point",
+        "orbit": "wisps",
+        "aura": "wisps"
+      }
+    },
+    {
+      "id": "ghost_captain",
+      "class": "UNDEAD",
+      "palette": {
+        "body": "#2A4A5A",
+        "accent": "#FFC86A",
+        "metal": "#C9A15A",
+        "hat": "#1A2A30"
+      },
+      "parts": {
+        "hat": "tricorn",
+        "hold": "sword",
+        "aura": "wisps"
+      }
+    },
+    {
+      "id": "fire_salamander",
+      "class": "ELEMENTAL",
+      "palette": {
+        "body": "#B8301A",
+        "accent": "#FFC23A",
+        "metal": "#E8C070",
+        "second": "#FF6A2A"
+      },
+      "parts": {
+        "element": "fire"
+      }
+    },
+    {
+      "id": "quest_boss_astral_drake",
+      "class": "ELEMENTAL",
+      "palette": {
+        "body": "#2A2A6A",
+        "accent": "#B8A0FF",
+        "metal": "#E8E0F0",
+        "second": "#4A3AA8",
+        "horn": "#E8E0F0"
+      },
+      "parts": {
+        "element": "star",
+        "wings": "dragon",
+        "horns": "swept"
+      }
+    },
+    {
+      "id": "quest_boss_storm_bringer",
+      "class": "ELEMENTAL",
+      "palette": {
+        "body": "#1E2A5A",
+        "accent": "#C89AFF",
+        "metal": "#C9D4F2",
+        "cloud": "#2A3048",
+        "horn": "#E8E0F0"
+      },
+      "parts": {
+        "element": "storm",
+        "hold": "spear",
+        "horns": "swept"
+      }
+    },
+    {
+      "id": "threshold_keeper",
+      "class": "ELEMENTAL",
+      "palette": {
+        "body": "#4A3A5A",
+        "accent": "#FFB8F0",
+        "metal": "#9A8AA8"
+      },
+      "parts": {
+        "element": "door",
+        "hold": "key"
+      }
+    },
+    {
+      "id": "lvl_wandering_star",
+      "class": "ELEMENTAL",
+      "palette": {
+        "body": "#2A3A8A",
+        "accent": "#FFE9A0",
+        "metal": "#E8E0F0"
+      },
+      "parts": {
+        "element": "star",
+        "orbit": "stars"
+      }
+    },
+    {
+      "id": "rain_keeper",
+      "class": "ELEMENTAL",
+      "palette": {
+        "body": "#2A5A8A",
+        "accent": "#9FE3FF",
+        "metal": "#C9D4F2",
+        "second": "#4AB8E8"
+      },
+      "parts": {
+        "element": "water",
+        "hold": "umbrella",
+        "orbit": "drops"
+      }
+    },
+    {
+      "id": "second_wind",
+      "class": "ELEMENTAL",
+      "palette": {
+        "body": "#5AB8A8",
+        "accent": "#E8FFF8",
+        "metal": "#C9E8E0",
+        "second": "#E8FFF8"
+      },
+      "parts": {
+        "element": "wind",
+        "orbit": "leaves"
+      }
+    },
+    {
+      "id": "astral_eclipse",
+      "class": "ANCIENT",
+      "palette": {
+        "body": "#0E0A1A",
+        "accent": "#FF8A3A",
+        "metal": "#C9A15A"
+      },
+      "parts": {
+        "form": "orb"
+      }
+    },
+    {
+      "id": "architect_of_ruin",
+      "class": "ANCIENT",
+      "palette": {
+        "body": "#4A3E36",
+        "accent": "#FF5A3A",
+        "metal": "#C9C2B4"
+      },
+      "parts": {
+        "form": "slab",
+        "hold": "hammer",
+        "orbit": "runes",
+        "eyes": "single"
+      }
+    },
+    {
+      "id": "quest_boss_chrono_master",
+      "class": "ANCIENT",
+      "palette": {
+        "body": "#2A3A5A",
+        "accent": "#7FE7FF",
+        "metal": "#E8C070",
+        "beard": "#E8E4DC"
+      },
+      "parts": {
+        "form": "robed",
+        "hold": "hourglass",
+        "back": "gear",
+        "beard": true
+      }
+    },
+    {
+      "id": "god_seraphim",
+      "class": "ANCIENT",
+      "palette": {
+        "body": "#3A3048",
+        "accent": "#FFD27A",
+        "metal": "#E8E0F0"
+      },
+      "parts": {
+        "form": "robed",
+        "wings": "angel",
+        "eyes": "closed",
+        "hold": "greatsword"
+      }
+    },
+    {
+      "id": "lvl_thousandth",
+      "class": "ANCIENT",
+      "palette": {
+        "body": "#2A2A2A",
+        "accent": "#FFFFFF",
+        "metal": "#E8C070"
+      },
+      "parts": {
+        "form": "orb",
+        "eyes": "three",
+        "orbit": "stars",
+        "orbit_n": 6
+      }
+    },
+    {
+      "id": "season_warden",
+      "class": "ANCIENT",
+      "palette": {
+        "body": "#5A6A3A",
+        "accent": "#FFB86A",
+        "metal": "#C9A15A"
+      },
+      "parts": {
+        "form": "robed",
+        "hat": "leaves",
+        "orbit": "leaves",
+        "orbit_n": 5,
+        "back": "sun_disc"
+      }
+    },
+    {
+      "id": "bazaar_sultan",
+      "class": "ANCIENT",
+      "palette": {
+        "body": "#6A2A5A",
+        "accent": "#FFD24A",
+        "metal": "#E8C070",
+        "hat": "#E8E0F0",
+        "beard": "#2A1A1A"
+      },
+      "parts": {
+        "form": "robed",
+        "hat": "turban",
+        "orbit": "coins",
+        "orbit_n": 6,
+        "beard": true
+      }
+    },
+    {
+      "id": "quest_boss_stringsinger",
+      "class": "ARTISAN",
+      "palette": {
+        "body": "#3A6A8A",
+        "accent": "#9FF3FF",
+        "metal": "#C9A15A",
+        "apron": "#2A4A6A"
+      },
+      "parts": {
+        "tool": "none",
+        "hold": "lute",
+        "orbit": "notes",
+        "orbit_n": 5
+      },
+      "shape": {
+        "height": 1.15,
+        "width": 0.85,
+        "head": 1.05
+      }
+    },
+    {
+      "id": "quest_boss_culinary_ritual",
+      "class": "ARTISAN",
+      "palette": {
+        "body": "#6A8A3A",
+        "accent": "#FFB03A",
+        "metal": "#B8B0A0",
+        "apron": "#E8E4DC",
+        "horn": "#E8DCC0"
+      },
+      "parts": {
+        "tool": "none",
+        "hold": "ladle",
+        "horns": "bull"
+      },
+      "shape": {
+        "height": 1.1,
+        "width": 1.35,
+        "head": 0.85
+      }
+    },
+    {
+      "id": "quest_boss_artisan_trial",
+      "class": "ARTISAN",
+      "palette": {
+        "body": "#4E5E72",
+        "accent": "#7FE7FF",
+        "metal": "#C9A15A",
+        "apron": "#2E3A48"
+      },
+      "parts": {
+        "tool": "hammer",
+        "back": "gear",
+        "eyes": "visor"
+      },
+      "shape": {
+        "height": 1.2,
+        "width": 1.15,
+        "head": 0.85
+      }
+    },
+    {
+      "id": "quest_boss_digital_craftsman",
+      "class": "ARTISAN",
+      "palette": {
+        "body": "#2A3A4A",
+        "accent": "#4AF0FF",
+        "metal": "#9AA0A8",
+        "apron": "#1E2A34"
+      },
+      "parts": {
+        "tool": "none",
+        "eyes": "visor",
+        "orbit": "runes",
+        "hold": "wand"
+      },
+      "shape": {
+        "height": 1.15,
+        "width": 0.9,
+        "head": 1.1
+      }
+    },
+    {
+      "id": "diligent_artisan",
+      "class": "ARTISAN",
+      "palette": {
+        "body": "#8A4A6A",
+        "accent": "#FFD86A",
+        "metal": "#C9A15A",
+        "apron": "#E8E0D0",
+        "hat": "#C8324A",
+        "second": "#FF9AD5"
+      },
+      "parts": {
+        "tool": "none",
+        "hat": "beret",
+        "hold": "brush",
+        "orbit": "petals"
+      },
+      "shape": {
+        "height": 1.05,
+        "width": 0.88,
+        "head": 1.12
+      }
+    },
+    {
+      "id": "tea_master",
+      "class": "ARTISAN",
+      "palette": {
+        "body": "#3A6A5A",
+        "accent": "#C8FFB0",
+        "metal": "#C9A15A",
+        "apron": "#E8E0D0",
+        "second": "#E8F0EA"
+      },
+      "parts": {
+        "tool": "none",
+        "hold": "teapot",
+        "hold_l": "cup",
+        "eyes": "closed"
+      },
+      "shape": {
+        "height": 0.85,
+        "width": 0.95,
+        "head": 1.15
+      }
+    },
+    {
+      "id": "patient_baker",
+      "class": "ARTISAN",
+      "palette": {
+        "body": "#C89A6A",
+        "accent": "#FFE8B0",
+        "metal": "#B8B0A0",
+        "apron": "#F6F4EE"
+      },
+      "parts": {
+        "tool": "none",
+        "hat": "chef",
+        "hold": "rolling_pin"
+      },
+      "shape": {
+        "height": 0.9,
+        "width": 1.25,
+        "head": 1.05
+      }
+    },
+    {
+      "id": "glad_net",
+      "class": "ASSASSIN",
+      "palette": {
+        "body": "#6A5A4A",
+        "accent": "#FFC86A",
+        "metal": "#C9C2B4",
+        "scarf": "#8A3A2A"
+      },
+      "parts": {
+        "weapon": "none",
+        "hold": "trident",
+        "hold_l": "net"
+      }
+    },
+    {
+      "id": "glacier_stalker",
+      "class": "ASSASSIN",
+      "palette": {
+        "body": "#D8E8F6",
+        "accent": "#7FE7FF",
+        "metal": "#C9D4F2",
+        "scarf": "#4A8AB8",
+        "second": "#F2F8FF"
+      },
+      "parts": {
+        "weapon": "daggers",
+        "ears": "pointed",
+        "tail": "bushy",
+        "orbit": "snow"
+      }
+    },
+    {
+      "id": "royal_assassin",
+      "class": "ASSASSIN",
+      "palette": {
+        "body": "#3A1E4A",
+        "accent": "#FFD24A",
+        "metal": "#E8C070",
+        "scarf": "#C8324A"
+      },
+      "parts": {
+        "weapon": "daggers",
+        "hold_l": "mask",
+        "hat": "tiara",
+        "scarf": true
+      }
+    },
+    {
+      "id": "moonlit_stalker",
+      "class": "ASSASSIN",
+      "palette": {
+        "body": "#2A2A5A",
+        "accent": "#FFF2B0",
+        "metal": "#C9C2F0",
+        "scarf": "#4A4A8A",
+        "second": "#3A3A70"
+      },
+      "parts": {
+        "weapon": "daggers",
+        "ears": "tufts",
+        "orbit": "moons",
+        "tail": "thin"
+      }
+    },
+    {
+      "id": "quest_boss_wind_walker",
+      "class": "ASSASSIN",
+      "palette": {
+        "body": "#3A7A6A",
+        "accent": "#E8FFF8",
+        "metal": "#C9E8E0",
+        "scarf": "#8AD8C8",
+        "second": "#E8FFF8"
+      },
+      "parts": {
+        "weapon": "none",
+        "scarf": true,
+        "hold": "fan",
+        "orbit": "leaves"
+      }
+    },
+    {
+      "id": "dice_imp",
+      "class": "ASSASSIN",
+      "palette": {
+        "body": "#8A1E3A",
+        "accent": "#FFE27A",
+        "metal": "#F2D07A",
+        "scarf": "#2A1E4A",
+        "horn": "#2A1E2A"
+      },
+      "parts": {
+        "weapon": "none",
+        "horns": "small",
+        "hold": "dice",
+        "tail": "thin",
+        "orbit": "dice"
+      }
+    },
+    {
+      "id": "lvl_patient_colossus",
+      "class": "TANK",
+      "palette": {
+        "body": "#6A7A5A",
+        "accent": "#B8FF8A",
+        "metal": "#9AA0A8",
+        "second": "#5A6A4A"
+      },
+      "parts": {
+        "shield": "none",
+        "back": "shell",
+        "hat": "leaves",
+        "eyes": "closed"
+      }
+    },
+    {
+      "id": "bond_guardian",
+      "class": "TANK",
+      "palette": {
+        "body": "#4A6AB8",
+        "accent": "#FF9AD5",
+        "metal": "#E8E0F0"
+      },
+      "parts": {
+        "shield": "none",
+        "hold": "round_shield",
+        "orbit": "hearts",
+        "hold_l": "chain"
+      }
+    },
+    {
+      "id": "quest_boss_new_frontier",
+      "class": "EXPLORER",
+      "palette": {
+        "body": "#C8A060",
+        "accent": "#FFE08A",
+        "metal": "#E8C070",
+        "hat": "#8A5A3A",
+        "second": "#F2E0C0"
+      },
+      "parts": {
+        "staff": "none",
+        "wings": "feather",
+        "ears": "tufts",
+        "back": "flag",
+        "hat_base": false
+      }
+    },
+    {
+      "id": "quest_boss_star_breaker",
+      "class": "EXPLORER",
+      "palette": {
+        "body": "#2A3A6A",
+        "accent": "#FF8AF0",
+        "metal": "#C9D4F2",
+        "hat": "#3A4A7A"
+      },
+      "parts": {
+        "staff": "none",
+        "back": "tank",
+        "eyes": "visor",
+        "orbit": "stars",
+        "hold": "hammer"
+      }
+    }
+  ]
+}
