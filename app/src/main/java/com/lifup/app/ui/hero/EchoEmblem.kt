@@ -8,7 +8,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -119,11 +118,7 @@ fun EchoEmblem(def: ShadowDef, known: Boolean, size: Dp, modifier: Modifier = Mo
                 .then(if (mythic && aura == EchoAura.SPIN) Modifier else Modifier.border(borderWidth, if (known) rank else c.border, shape)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                def.figure(), null,
-                tint = if (known) Color.White.copy(alpha = 0.92f) else c.border,
-                modifier = Modifier.size(inner * 0.5f),
-            )
+            EchoFigure(def, size = inner * 0.86f, tint = if (known) null else c.border)
             if (!known) Text("?", color = c.dim, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.22f).sp, modifier = Modifier.align(Alignment.BottomEnd))
         }
     }

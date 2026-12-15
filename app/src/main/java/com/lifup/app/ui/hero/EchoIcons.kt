@@ -118,7 +118,22 @@ import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material.icons.rounded.Whatshot
 import androidx.compose.material.icons.rounded.WorkspacePremium
+import android.annotation.SuppressLint
+import androidx.compose.foundation.Image
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
 import com.lifup.app.domain.ShadowDef
 import com.lifup.app.ui.shadowIcon
 
@@ -245,3 +260,39 @@ private val ECHO_ICONS: Map<String, ImageVector> = mapOf(
 
 /** The echo's own figure, or its class's when it has none. */
 fun ShadowDef.figure(): ImageVector = icon?.let { ECHO_ICONS[it] } ?: shadowIcon(shadowClass)
+
+/** Below this an emblem uses the sprite's "icon" cut: figure only, tighter framing, heavier outline. */
+private val ICON_CUT = 48.dp
+
+/**
+ * The echo's rendered sprite (tools/blender: echo_<id>.webp, and echo_<id>_icon.webp for small
+ * emblems), or 0 when it has none. Kept from resource shrinking by res/raw/keep.xml.
+ */
+@SuppressLint("DiscouragedApi")
+@Composable
+private fun ShadowDef.spriteRes(small: Boolean): Int {
+    val context = LocalContext.current
+    return remember(id, small) {
+        val res = context.resources
+        val pkg = context.packageName
+        (if (small) res.getIdentifier("echo_${id}_icon", "drawable", pkg) else 0)
+            .takeIf { it != 0 } ?: res.getIdentifier("echo_$id", "drawable", pkg)
+    }
+}
+
+/**
+ * The echo's figure at [size]: its sprite when there is one, otherwise its Material icon.
+ * With [tint] the sprite becomes a silhouette in that colour (unknown echoes, the reveal's build-up).
+ */
+@Composable
+fun EchoFigure(def: ShadowDef, size: Dp, tint: Color? = null, modifier: Modifier = Modifier) {
+    val sprite = def.spriteRes(small = size < ICON_CUT)
+    if (sprite != 0) {
+        Image(
+            painterResource(sprite), null, modifier.size(size), contentScale = ContentScale.Fit,
+            colorFilter = tint?.let { ColorFilter.tint(it, BlendMode.SrcIn) },
+        )
+    } else {
+        Icon(def.figure(), null, tint = tint ?: Color.White.copy(alpha = 0.92f), modifier = modifier.size(size * 0.58f))
+    }
+}
