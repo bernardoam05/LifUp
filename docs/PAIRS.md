@@ -30,6 +30,7 @@ Cada pessoa faz o que a missão lhe pediria se a fizesse sozinha, no passo em qu
 - **Modo da missão:** fixa; uma sorteada deterministicamente e igual para ambos; ou cada pessoa sorteia da própria pool ativa. No último modo as duas missões podem coincidir.
 - **O ciclo é identificado pela data de quem criou** (`2026-11-11`). Os dois telemóveis calculam o ciclo e o prazo da mesma forma, a partir de `start`, `recurrence` e `tz`, sem escreverem nada no Firestore para isso.
 - **Sequência do par:** quantos ciclos seguidos os dois cumpriram. É só para mostrar e não dá recompensa.
+- **Recuperar a sequência:** quando um ciclo falhado quebra uma sequência de 2 ou mais, ela fica em suspenso. Se ambos cumprirem o ciclo seguinte, volta e soma mais um; se alguém falhar outra vez, perde-se, sem novo castigo. Um resultado desconhecido ou uma pausa adiam a oportunidade. Só se recupera uma sequência se passaram 7 dias desde a última recuperação, contados pelas datas dos ciclos, que são iguais nos dois telemóveis; por isso não é preciso guardar nada no Firestore. A penalização do ciclo falhado mantém-se.
 
 ### 1.4 Acerto, sincronização atrasada e quota esgotada
 

@@ -256,6 +256,10 @@ internal fun toastMessage(s: GameState, t: Reward.Toast): String {
             )
         }
         ToastKind.PAIR_PARTNER_LEFT -> stringResource(R.string.toast_pair_partner_left, t.arg.ifBlank { "?" })
+        ToastKind.PAIR_STREAK_HELD, ToastKind.PAIR_STREAK_BACK -> stringResource(
+            if (t.kind == ToastKind.PAIR_STREAK_HELD) R.string.toast_pair_streak_held else R.string.toast_pair_streak_back,
+            t.arg.substringBeforeLast(':').ifBlank { "?" }, t.arg.substringAfterLast(':').toIntOrNull() ?: 0,
+        )
         ToastKind.PAIR_CUT_GRACE -> stringResource(R.string.toast_pair_cut_grace, t.arg.ifBlank { "?" })
         ToastKind.PAIR_MISSED_GRACE -> stringResource(R.string.toast_pair_missed_grace, t.arg.ifBlank { "?" })
         ToastKind.CORE_SKIN -> stringResource(

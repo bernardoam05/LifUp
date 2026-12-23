@@ -560,7 +560,7 @@
     <string name="guide_daily_title">Missões diárias</string>
     <string name="guide_daily">Fixas e sorteadas::1 missão fixa e várias sorteadas, que mudam todos os dias.\nMínimo para a sequência::No Normal chegas lá com 75% das missões. No Fácil 60%, no Difícil 100%.\nDia perfeito::Faz todas: ao fim do dia ganhas XP extra e um eco novo. As de evitar contam quando aguentam o dia todo.\nNão encaixa hoje?::Troca uma sorteada por dia de graça, ou cria as tuas na Forja. Se algo só cabe em alguns dias, torna-o semanal.</string>
     <string name="guide_pairs_title">Missões em par</string>
-    <string name="guide_pairs">Convida alguém::Cria uma missão em par e envia o código ou o link. A outra pessoa entra em Hoje → Missões em par.\nA tua parte::Cada um recebe a sua missão e progresso; quando acabas, o resultado é enviado ao teu par.\nHorário::Escolhe uma vez, todos os dias, certos dias da semana ou de poucos em poucos dias. Os modos aleatórios podem dar a mesma missão ou uma a cada um.\nA recompensa::Quando os dois acabam, ganham +25%. Com uma sequência ativa, não fazer a parte custa 10%.</string>
+    <string name="guide_pairs">Convida alguém::Cria uma missão em par e envia o código ou o link. A outra pessoa entra em Hoje → Missões em par.\nA tua parte::Cada um recebe a sua missão e progresso; quando acabas, o resultado é enviado ao teu par.\nHorário::Escolhe uma vez, todos os dias, certos dias da semana ou de poucos em poucos dias. Os modos aleatórios podem dar a mesma missão ou uma a cada um.\nA recompensa::Quando os dois acabam, ganham +25%. Com uma sequência ativa, não fazer a parte custa 10%. Se a sequência quebrar, volta se cumprirem os dois a missão seguinte, uma vez a cada 7 dias.</string>
     <string name="guide_streak_title">Sequência e descanso</string>
     <string name="guide_streak">Sobe todos os dias::+1 por cada dia em que chegas ao mínimo.\nSegunda oportunidade::Perdeste-a? Um dia perfeito logo a seguir devolve-a (uma vez por semana).\nDias de descanso::Marca antes do meio-dia e o dia não conta nem a favor nem contra. 2 por semana no Fácil, 1 no Normal.\nProteção extra::O Escudo da Constância e alguns ecos salvam-na por ti. Só um salvamento por semana, contando com a segunda oportunidade.</string>
     <string name="guide_penalty_title">Penalização</string>
@@ -1136,4 +1136,7 @@
     <string name="welcome_back_cost">Os primeiros dias custaram %1$d XP e %2$d de ouro. Depois disso, nada.</string>
     <string name="plus_store_unreachable">Não foi possível contactar a Play Store.</string>
     <string name="plus_store_retry">Tentar de novo</string>
+    <string name="pair_streak_held">A vossa sequência de %1$d ainda se salva: cumpram os dois esta missão.</string>
+    <string name="toast_pair_streak_held">A sequência de %2$d com %1$s está em suspenso: se cumprirem os dois a próxima missão, volta.</string>
+    <string name="toast_pair_streak_back">Conseguiram os dois: a sequência com %1$s voltou e vai em %2$d.</string>
 </resources>

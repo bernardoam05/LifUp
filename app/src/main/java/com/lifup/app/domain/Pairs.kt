@@ -76,6 +76,10 @@ data class PairQuest(
     val lastBump: Long = 0,
     /** Cycles in a row both kept. */
     val streak: Int = 0,
+    /** A sequence a missed cycle broke, on hold: the next cycle both keep brings it back; another miss loses it. */
+    val heldStreak: Int = 0,
+    /** The last cycle that brought a sequence back (see [PairRules.RECOVERY_DAYS]). */
+    val recoveredOn: String? = null,
     /** Over: left, ended by the partner, or a one-off that has been settled. Cleared from the cloud, then dropped. */
     val ended: Boolean = false,
     /** Cycles whose completion this phone wrote to the cloud (for pruning). */
@@ -145,6 +149,13 @@ object PairRules {
     const val INVITE_MS = 24 * 3_600_000L
     const val NUDGE_HOUR = 20
     const val KEEP_CYCLES = 7
+    /**
+     * Days between a sequence brought back and the next break that can be. Counted on the cycles' dates, which
+     * both phones share, so the two always agree without telling each other anything.
+     */
+    const val RECOVERY_DAYS = 7
+    /** Shorter sequences just start over. */
+    const val RECOVERY_MIN = 2
     private val PACIFIC: ZoneId = ZoneId.of("America/Los_Angeles")
 
     /** Missions that can be done in a pair: built-in, ticked off by hand, every day the same kind of task. */
@@ -209,6 +220,10 @@ private fun LocalDate.coerceAtLeast(o: LocalDate) = if (this < o) o else this
 val PairQuest.joined get() = partnerUid != null
 fun PairQuest.currentPart(now: Long): PairPart? = cycleAt(now)?.toString()?.let { c -> parts.firstOrNull { it.cycle == c } }
 fun PairQuest.partnerDone(cycle: String) = partner[cycle]?.let { it.at <= deadline(cycle) } == true
+
+/** Whether a sequence broken on [cycle] can still be saved by the next one. */
+private fun PairQuest.canRecover(cycle: String) = streak >= PairRules.RECOVERY_MIN &&
+    recoveredOn.let { it == null || ChronoUnit.DAYS.between(LocalDate.parse(it), LocalDate.parse(cycle)) >= PairRules.RECOVERY_DAYS }
 
 fun GameState.activePairs() = pairs.filter { !it.ended }
 
@@ -295,7 +310,7 @@ fun Tx.pairPartnerLeft(id: String) {
     if (p.partnerUid == null) return
     updatePair(id) { q ->
         q.copy(
-            partnerUid = null, partnerName = "", invite = null, inviteExpires = 0, partner = emptyMap(), partnerPause = null, lastRead = ctx.now, streak = 0,
+            partnerUid = null, partnerName = "", invite = null, inviteExpires = 0, partner = emptyMap(), partnerPause = null, lastRead = ctx.now, streak = 0, heldStreak = 0,
             parts = q.parts.mapNotNull { part ->
                 when {
                     part.outcome != null -> part
@@ -511,13 +526,24 @@ private fun Tx.settlePart(id: String, cycle: String) {
         }
     }
     val recurringBoth = outcome == PairOutcome.BOTH && p.recurrence.kind != PairRepeat.ONCE
-    val nextStreak = when { recurringBoth -> p.streak + 1; outcome == PairOutcome.UNKNOWN -> p.streak; else -> 0 }
+    val restored = recurringBoth && p.heldStreak > 0
+    val nextStreak = when { recurringBoth -> maxOf(p.streak, p.heldStreak) + 1; outcome == PairOutcome.UNKNOWN -> p.streak; else -> 0 }
+    val held = when {
+        recurringBoth -> 0
+        outcome == PairOutcome.UNKNOWN -> p.heldStreak // nobody knows yet: the chance waits for the next cycle
+        !p.ended && p.canRecover(cycle) -> p.streak
+        else -> 0
+    }
     updatePair(id) { q ->
         q.copy(
             parts = q.parts.map { if (it.cycle == cycle) it.copy(outcome = outcome) else it },
             streak = nextStreak,
+            heldStreak = held,
+            recoveredOn = if (restored) cycle else q.recoveredOn,
         )
     }
+    if (held > 0 && p.heldStreak == 0) toast(ToastKind.PAIR_STREAK_HELD, "$name:$held")
+    if (restored) toast(ToastKind.PAIR_STREAK_BACK, "$name:$nextStreak")
     if (recurringBoth) {
         count(StatKey.PAIR_CYCLES)
         if (nextStreak > s.bestPairStreak) s = s.copy(bestPairStreak = nextStreak, bestPairPartner = name)

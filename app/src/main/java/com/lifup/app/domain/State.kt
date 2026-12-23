@@ -404,6 +404,8 @@ enum class ToastKind {
     REDEEMED,
     /** Pair quests, arg "partner:xp:gold" (the bonus, the cut or the loss); the others carry the partner's name. */
     PAIR_BOTH, PAIR_BOTH_CAPPED, PAIR_CUT, PAIR_UNKNOWN, PAIR_MISSED, PAIR_CUT_GRACE, PAIR_MISSED_GRACE,
+    /** arg "name:sequence": broken but on hold, and brought back. */
+    PAIR_STREAK_HELD, PAIR_STREAK_BACK,
     /** arg: the [CoreSkin] name. */
     CORE_SKIN,
     /** arg: the partner's name; the pair now waits for someone to join again. */

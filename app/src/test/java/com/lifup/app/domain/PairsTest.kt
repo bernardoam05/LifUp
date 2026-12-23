@@ -131,6 +131,66 @@ class PairsTest {
         assertTrue(ToastKind.PAIR_MISSED in toasts(staked))
     }
 
+    /** Plays daily cycles from 2026-11-11 on one phone: "b" both kept, "m" I missed, "p" the partner missed. */
+    private fun play(start: PairQuest, cycles: String, from: GameState? = null, first: Int = 0): GameState {
+        val d0 = LocalDate.parse("2026-11-11")
+        var s = from ?: withPair(start)
+        cycles.forEachIndexed { n, c ->
+            val day = d0.plusDays((first + n).toLong())
+            if (c != 'm') s = run(s, "${day}T18:00") { completePairPart("p1") }
+            val marks = if (c == 'p') emptyMap() else mapOf("$day" to mark("${day}T21:00"))
+            // A read past the quota reset settles whatever the cycle came to.
+            s = run(s, "${day.plusDays(1)}T09:00") { pairRead("p1", "rui", "Rui", marks, gone = false) }
+        }
+        return s
+    }
+
+    @Test fun `a broken pair streak comes back when both keep the next cycle, the same on both phones`() {
+        val broken = play(pair().copy(streak = 12), "m")
+        assertEquals(0, broken.p().streak)
+        assertEquals(12, broken.p().heldStreak)
+        assertTrue(ToastKind.PAIR_STREAK_HELD in toasts(broken))
+        val mine = play(pair().copy(streak = 12), "mb")
+        val theirs = play(pair().copy(streak = 12), "pb") // the same two days on the partner's phone
+        for (s in listOf(mine, theirs)) {
+            assertEquals(13, s.p().streak)
+            assertEquals(0, s.p().heldStreak)
+            assertEquals("2026-11-12", s.p().recoveredOn)
+            assertTrue(ToastKind.PAIR_STREAK_BACK in toasts(s))
+        }
+        assertEquals(13, mine.bestPairStreak)
+    }
+
+    @Test fun `missing the recovery cycle loses the pair streak for good, at no further cost`() {
+        val broken = play(pair().copy(streak = 12), "m").let { it.copy(daily = it.daily.copy(rest = true)) }
+        val lost = play(pair(), "m", from = broken, first = 1)
+        assertEquals(0, lost.p().heldStreak)
+        assertTrue(ToastKind.PAIR_MISSED_GRACE in toasts(lost))
+        assertEquals(1, play(pair(), "b", from = lost, first = 2).p().streak)
+    }
+
+    @Test fun `a pair streak comes back once every seven days`() {
+        // Back on the 12th; broken again on the 13th: too soon.
+        assertEquals(0, play(pair().copy(streak = 12), "mbm").p().heldStreak)
+        // Broken on the 19th, seven days after: on hold again.
+        assertEquals(19, play(pair().copy(streak = 12), "mb" + "bbbbbb" + "p").p().heldStreak)
+    }
+
+    @Test fun `a short streak just starts over, and leaving drops the one on hold`() {
+        assertEquals(0, play(pair().copy(streak = 1), "m").p().heldStreak)
+        val left = run(play(pair().copy(streak = 12), "m"), "2026-11-12T10:00") { pairPartnerLeft("p1") }
+        assertEquals(0, left.p().heldStreak)
+    }
+
+    @Test fun `an unknown cycle keeps the chance for the next one`() {
+        val broken = play(pair().copy(streak = 12), "m")
+        var s = run(broken, "2026-11-12T18:00") { completePairPart("p1") }
+        // The partner's completion only reached the server after the deadline: x1, nobody to blame.
+        s = run(s, "2026-11-13T09:00") { pairRead("p1", "rui", "Rui", mapOf("2026-11-12" to mark("2026-11-13T01:00")), gone = false) }
+        assertEquals(12, s.p().heldStreak)
+        assertEquals(13, play(pair(), "b", from = s, first = 2).p().streak)
+    }
+
     @Test fun `recurring pair records its best streak and one-off pairs do not`() {
         var recurring = run(withPair(pair().copy(streak = 2)), "2026-11-11T18:00") { completePairPart("p1") }
         recurring = run(recurring, "2026-11-12T00:06") {

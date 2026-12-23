@@ -578,7 +578,7 @@
     <string name="guide_daily_title">Misiones diarias</string>
     <string name="guide_daily">Fijas y sorteadas::1 misión fija y varias sorteadas que cambian cada día.\nMínimo para la racha::En Normal te basta con el 75% de las misiones. Un 60% en Fácil, 100% en Difícil.\nDía perfecto::Hazlas todas: al acabar el día ganas XP extra y un eco nuevo. Las de evitar cuentan cuando aguantan todo el día.\n¿Hoy no te encaja?::Cambia una sorteada al día gratis, o crea las tuyas en la Forja. Si algo solo cabe algunos días, hazlo semanal.</string>
     <string name="guide_pairs_title">Misiones en pareja</string>
-    <string name="guide_pairs">Invita a alguien::Crea una misión en pareja y envíale el código o el enlace. Puede unirse desde Hoy → Misiones en pareja.\nTu parte::Cada uno recibe su propia misión y progreso; al terminar, el resultado se envía a tu pareja.\nHorario::Elige una vez, cada día, ciertos días de la semana o cada pocos días. Los modos aleatorios pueden dar la misma misión o una distinta a cada uno.\nLa recompensa::Cuando los dos terminan, ganáis +25%. Con una racha activa, no hacer la parte cuesta un 10%.</string>
+    <string name="guide_pairs">Invita a alguien::Crea una misión en pareja y envíale el código o el enlace. Puede unirse desde Hoy → Misiones en pareja.\nTu parte::Cada uno recibe su propia misión y progreso; al terminar, el resultado se envía a tu pareja.\nHorario::Elige una vez, cada día, ciertos días de la semana o cada pocos días. Los modos aleatorios pueden dar la misma misión o una distinta a cada uno.\nLa recompensa::Cuando los dos terminan, ganáis +25%. Con una racha activa, no hacer la parte cuesta un 10%. Si la racha se rompe, vuelve si los dos cumplís la misión siguiente, una vez cada 7 días.</string>
     <string name="guide_streak_title">Racha y descanso</string>
     <string name="guide_streak">Sube cada día::+1 por cada día que llegas al mínimo.\nSegunda oportunidad::¿La perdiste? Un día perfecto justo después la recupera (una vez por semana).\nDías de descanso::Márcalo antes del mediodía y ese día no cuenta ni a favor ni en contra. 2 por semana en Fácil, 1 en Normal.\nProtección extra::El Escudo de la Constancia y algunos ecos la salvan por ti. Solo un rescate por semana, contando la segunda oportunidad.</string>
     <string name="guide_penalty_title">Penalización</string>
@@ -1154,4 +1154,7 @@
     <string name="welcome_back_cost">Los primeros días costaron %1$d XP y %2$d de oro. Después, nada.</string>
     <string name="plus_store_unreachable">No se pudo contactar con Play Store.</string>
     <string name="plus_store_retry">Reintentar</string>
+    <string name="pair_streak_held">Vuestra racha de %1$d aún se puede salvar: cumplid los dos esta misión.</string>
+    <string name="toast_pair_streak_held">La racha de %2$d con %1$s está en suspenso: si cumplís los dos la próxima misión, vuelve.</string>
+    <string name="toast_pair_streak_back">Lo habéis logrado los dos: la racha con %1$s ha vuelto y va por %2$d.</string>
 </resources>

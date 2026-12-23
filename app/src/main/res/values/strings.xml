@@ -579,7 +579,7 @@
     <string name="guide_daily_title">Daily missions</string>
     <string name="guide_daily">Fixed and drawn::1 fixed mission plus several drawn ones that change every day.\nStreak minimum::On Normal 75% of the missions is enough. 60% on Easy, 100% on Hard.\nPerfect day::Do them all: when the day ends you get bonus XP and a new echo. Avoid missions count once they last the whole day.\nDoesn\'t fit today?::Swap one drawn mission a day for free, or create your own in the Forge. If something only fits some days, make it weekly.</string>
     <string name="guide_pairs_title">Pair missions</string>
-    <string name="guide_pairs">Invite someone::Create a pair mission and send them the code or link. They join from Today → Pair missions.\nYour part::You each get your own mission and progress; finishing yours sends the result to your partner.\nSchedule::Choose once, every day, certain weekdays or every few days. Random modes can give you the same mission or one each.\nThe reward::When both finish, you get +25%. With an active streak, missing a partner costs 10%.</string>
+    <string name="guide_pairs">Invite someone::Create a pair mission and send them the code or link. They join from Today → Pair missions.\nYour part::You each get your own mission and progress; finishing yours sends the result to your partner.\nSchedule::Choose once, every day, certain weekdays or every few days. Random modes can give you the same mission or one each.\nThe reward::When both finish, you get +25%. With an active streak, missing a partner costs 10%. If a streak breaks, both doing the next mission brings it back, once every 7 days.</string>
     <string name="guide_streak_title">Streak and rest</string>
     <string name="guide_streak">Grows every day::+1 for each day you reach the minimum.\nSecond chance::Lost it? A perfect day right after brings it back (once a week).\nRest days::Call one before noon and the day counts neither way. 2 a week on Easy, 1 on Normal.\nExtra protection::The Shield of Constancy and some echoes save it for you. Only one save a week, second chance included.</string>
     <string name="guide_penalty_title">Penalty</string>
@@ -1155,4 +1155,7 @@
     <string name="welcome_back_cost">The first days cost %1$d XP and %2$d gold. After that, nothing.</string>
     <string name="plus_store_unreachable">Couldn\'t reach the Play Store.</string>
     <string name="plus_store_retry">Try again</string>
+    <string name="pair_streak_held">Your streak of %1$d can still be saved: both do this one.</string>
+    <string name="toast_pair_streak_held">Your streak of %2$d with %1$s is on hold: if you both do the next mission, it comes back.</string>
+    <string name="toast_pair_streak_back">You did it together: your streak with %1$s is back, now at %2$d.</string>
 </resources>

@@ -163,6 +163,7 @@ private fun PairCard(s: GameState, pair: PairQuest, now: Long, onOpen: (String) 
             val cardNow = if (s.timers[q.id]?.running == true) com.lifup.app.ui.components.rememberNow(1_000) else now
             QuestCard(q, s.timers[q.id], cardNow, xp = s.xpPreview(q, content, now)) { onOpen(q.id) }
             PairStatus(s, pair, part, Modifier.padding(start = 12.dp, end = 4.dp, top = 2.dp))
+            HeldStreak(pair, Modifier.padding(start = 12.dp, end = 4.dp, top = 2.dp))
         }
         else -> RestingPairCard(s, pair, now)
     }
@@ -197,6 +198,17 @@ private fun PairStatus(s: GameState, pair: PairQuest, part: com.lifup.app.domain
     }
 }
 
+/** A broken sequence the next cycle can still save. It doesn't say who missed: what matters is that both do this one. */
+@Composable
+private fun HeldStreak(pair: PairQuest, modifier: Modifier = Modifier) {
+    if (pair.heldStreak <= 0) return
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.LocalFireDepartment, null, tint = Lif.colors.gold, modifier = Modifier.size(14.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.pair_streak_held, pair.heldStreak), style = MaterialTheme.typography.labelMedium, color = Lif.colors.gold)
+    }
+}
+
 /** Inside the mission sheet of a pair mission: the pair, the rules, telling the partner, leaving. */
 @Composable
 fun PairSheetBlock(s: GameState, questId: String) {
@@ -212,6 +224,7 @@ fun PairSheetBlock(s: GameState, questId: String) {
             Text(stringResource(R.string.pair_with, partnerName(pair)) + " · " + recurrenceLabel(pair.recurrence), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
         }
         PairStatus(s, pair, part, Modifier.padding(top = 6.dp))
+        HeldStreak(pair, Modifier.padding(top = 6.dp))
         Text(stringResource(R.string.pair_bonus_note), style = MaterialTheme.typography.labelSmall, color = p.muted, modifier = Modifier.padding(top = 6.dp))
         if (part.doneAt == null) Text(stringResource(R.string.pair_complete_confirm), style = MaterialTheme.typography.labelSmall, color = p.dim)
         else Text(stringResource(R.string.pair_done_waiting), style = MaterialTheme.typography.labelSmall, color = p.dim)
@@ -242,6 +255,7 @@ private fun RestingPairCard(s: GameState, pair: PairQuest, now: Long) {
                     stringResource(R.string.pair_with, partnerName(pair)) + (next?.let { " · " + stringResource(R.string.pair_next, it) } ?: ""),
                     style = MaterialTheme.typography.labelMedium, color = p.muted,
                 )
+                HeldStreak(pair, Modifier.padding(top = 4.dp))
             }
             TextButton(onClick = { leaving = true }) { Text(stringResource(R.string.pair_leave), color = p.dim, style = MaterialTheme.typography.labelSmall) }
         }

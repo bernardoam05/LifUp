@@ -578,7 +578,7 @@
     <string name="guide_daily_title">Tägliche Missionen</string>
     <string name="guide_daily">Feste und gezogene::1 feste Mission und mehrere gezogene, die sich jeden Tag ändern.\nSerien-Minimum::Auf Normal reichen 75 % der Missionen. Auf Leicht 60 %, auf Schwer 100 %.\nPerfekter Tag::Schaffe alle: Am Tagesende gibt es Bonus-XP und ein neues Echo. Vermeiden-Missionen zählen, wenn sie den ganzen Tag halten.\nPasst heute nicht?::Tausche täglich eine gezogene Mission gratis aus, oder erstelle eigene in der Schmiede. Passt etwas nur an manchen Tagen, mach es wöchentlich.</string>
     <string name="guide_pairs_title">Partnermissionen</string>
-    <string name="guide_pairs">Jemanden einladen::Erstelle eine Partnermission und schicke den Code oder Link. Beitreten geht über Heute → Partnermissionen.\nDein Teil::Ihr bekommt jeweils eine eigene Mission und einen eigenen Fortschritt; wenn du fertig bist, wird das Ergebnis deinem Partner geschickt.\nZeitplan::Einmalig, täglich, an bestimmten Wochentagen oder alle paar Tage. Zufallsmodi können euch dieselbe oder jeweils eine andere Mission geben.\nDie Belohnung::Wenn ihr beide fertig werdet, gibt es +25 %. Bei einer aktiven Serie kostet ein verpasster Teil 10 %.</string>
+    <string name="guide_pairs">Jemanden einladen::Erstelle eine Partnermission und schicke den Code oder Link. Beitreten geht über Heute → Partnermissionen.\nDein Teil::Ihr bekommt jeweils eine eigene Mission und einen eigenen Fortschritt; wenn du fertig bist, wird das Ergebnis deinem Partner geschickt.\nZeitplan::Einmalig, täglich, an bestimmten Wochentagen oder alle paar Tage. Zufallsmodi können euch dieselbe oder jeweils eine andere Mission geben.\nDie Belohnung::Wenn ihr beide fertig werdet, gibt es +25 %. Bei einer aktiven Serie kostet ein verpasster Teil 10 %. Reißt die Serie, kommt sie zurück, wenn ihr beide die nächste Mission schafft, einmal alle 7 Tage.</string>
     <string name="guide_streak_title">Serie und Ruhetage</string>
     <string name="guide_streak">Wächst jeden Tag::+1 für jeden Tag, an dem du das Minimum erreichst.\nZweite Chance::Verloren? Ein perfekter Tag direkt danach holt sie zurück (einmal pro Woche).\nRuhetage::Melde ihn vor Mittag an und der Tag zählt weder dafür noch dagegen. 2 pro Woche auf Leicht, 1 auf Normal.\nExtra-Schutz::Der Schild der Beständigkeit und manche Echos retten sie für dich. Nur eine Rettung pro Woche, die zweite Chance eingeschlossen.</string>
     <string name="guide_penalty_title">Strafe</string>
@@ -1154,4 +1154,7 @@
     <string name="welcome_back_cost">Die ersten Tage haben %1$d XP und %2$d Gold gekostet. Danach nichts mehr.</string>
     <string name="plus_store_unreachable">Der Play Store ist nicht erreichbar.</string>
     <string name="plus_store_retry">Erneut versuchen</string>
+    <string name="pair_streak_held">Eure Serie von %1$d ist noch zu retten: Schafft diese Mission beide.</string>
+    <string name="toast_pair_streak_held">Die Serie von %2$d mit %1$s ist in der Schwebe: Schafft ihr beide die nächste Mission, kommt sie zurück.</string>
+    <string name="toast_pair_streak_back">Ihr habt es beide geschafft: Die Serie mit %1$s ist zurück und steht bei %2$d.</string>
 </resources>

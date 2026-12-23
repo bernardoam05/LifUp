@@ -560,7 +560,7 @@
     <string name="guide_daily_title">Missions quotidiennes</string>
     <string name="guide_daily">Fixes et tirées au sort::1 mission fixe et plusieurs tirées au sort, qui changent chaque jour.\nMinimum pour la série::En Normal, 75 % des missions suffisent. 60 % en Facile, 100 % en Difficile.\nJournée parfaite::Fais-les toutes : en fin de journée tu gagnes de l\'XP bonus et un nouvel écho. Les missions à éviter comptent si elles tiennent toute la journée.\nÇa ne passe pas aujourd\'hui ?::Change une tirée au sort par jour gratuitement, ou crée les tiennes dans la Forge. Si quelque chose ne tient que certains jours, rends-le hebdomadaire.</string>
     <string name="guide_pairs_title">Missions en binôme</string>
-    <string name="guide_pairs">Invite quelqu\'un::Crée une mission en binôme et envoie le code ou le lien. Ton binôme rejoint depuis Aujourd\'hui → Missions en binôme.\nTa part::Vous avez chacun votre mission et votre progression ; finir la tienne envoie le résultat à ton binôme.\nPlanning::Choisis une fois, tous les jours, certains jours ou tous les quelques jours. Les modes aléatoires peuvent donner la même mission ou une différente à chacun.\nLa récompense::Quand vous finissez tous les deux, vous gagnez +25 %. Avec une série active, manquer sa part coûte 10 %.</string>
+    <string name="guide_pairs">Invite quelqu\'un::Crée une mission en binôme et envoie le code ou le lien. Ton binôme rejoint depuis Aujourd\'hui → Missions en binôme.\nTa part::Vous avez chacun votre mission et votre progression ; finir la tienne envoie le résultat à ton binôme.\nPlanning::Choisis une fois, tous les jours, certains jours ou tous les quelques jours. Les modes aléatoires peuvent donner la même mission ou une différente à chacun.\nLa récompense::Quand vous finissez tous les deux, vous gagnez +25 %. Avec une série active, manquer sa part coûte 10 %. Si la série est rompue, elle revient si vous faites tous les deux la mission suivante, une fois tous les 7 jours.</string>
     <string name="guide_streak_title">Série et repos</string>
     <string name="guide_streak">Monte chaque jour::+1 pour chaque jour où tu atteins le minimum.\nSeconde chance::Perdue ? Une journée parfaite juste après la ramène (une fois par semaine).\nJours de repos::Déclare-le avant midi et la journée ne compte ni pour ni contre toi. 2 par semaine en Facile, 1 en Normal.\nProtection en plus::Le Bouclier de Constance et certains échos la sauvent à ta place. Un seul sauvetage par semaine, seconde chance comprise.</string>
     <string name="guide_penalty_title">Pénalité</string>
@@ -1136,4 +1136,7 @@
     <string name="welcome_back_cost">Les premiers jours ont coûté %1$d XP et %2$d d\'or. Ensuite, rien.</string>
     <string name="plus_store_unreachable">Impossible de contacter le Play Store.</string>
     <string name="plus_store_retry">Réessayer</string>
+    <string name="pair_streak_held">Votre série de %1$d peut encore être sauvée : faites cette mission tous les deux.</string>
+    <string name="toast_pair_streak_held">La série de %2$d avec %1$s est en suspens : si vous faites tous les deux la prochaine mission, elle revient.</string>
+    <string name="toast_pair_streak_back">Vous avez réussi tous les deux : la série avec %1$s est de retour, à %2$d.</string>
 </resources>
