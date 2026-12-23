@@ -1,0 +1,1 @@
+- [fix] Neun Zeichnungen von Echos und Bossen korrigiert: Augen, Arme, Hände und Beine, die fehlten oder lose wirkten.

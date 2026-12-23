@@ -1,0 +1,1 @@
+- [fix] Nine Echo and boss drawings corrected: eyes, arms, hands and legs that were missing or looked detached, from the Goblin Warlord to the Easter Hare.

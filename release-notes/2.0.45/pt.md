@@ -1,0 +1,1 @@
+- [fix] Nove desenhos de Ecos e bosses corrigidos: olhos, braços, mãos e pernas que faltavam ou pareciam soltos, do Senhor Goblin à Lebre da Páscoa.

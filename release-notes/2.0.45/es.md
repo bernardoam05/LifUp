@@ -1,0 +1,1 @@
+- [fix] Nueve dibujos de Ecos y jefes corregidos: ojos, brazos, manos y piernas que faltaban o parecían sueltos.

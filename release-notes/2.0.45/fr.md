@@ -1,0 +1,1 @@
+- [fix] Neuf dessins d'Échos et de boss corrigés : des yeux, des bras, des mains et des jambes manquaient ou semblaient détachés.
