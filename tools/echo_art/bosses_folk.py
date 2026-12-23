@@ -342,10 +342,14 @@ def goblin_warlord():
     # Two for feet, one for a body, one on each shoulder.
     helm(146, 474, 84, copper, 0, False)
     helm(366, 474, 84, copper, 0, False)
-    f.turn(14, 470, 100, 0, 52)
-    f.shape("458,20! 480,20! 482,230! 456,230!", hide, shade=(4, 4), inner=L("452,150 486,166", 5, "#4E3226") + L("452,180 486,196", 5, "#4E3226"))
+    f.turn(14, 470, 100, 0, 22)
+    f.shape("458,20! 480,20! 482,260! 456,230!", hide, shade=(4, 4), inner=L("452,150 486,166", 5, "#4E3226") + L("452,180 486,196", 5, "#4E3226"))
     f.shape("470,-86! 386,-60 360,20 380,100! 420,76 474,78!", steel, shade=(11, 12), inner=L("396,-54 374,16 390,88", 12, "#FFFFFF") + L("430,-10 444,8 430,26", 5, "#93A4C2"))
     f.shape("478,-60! 520,-40! 506,0! 528,30! 478,60!", steel, shade=(6, 7))
+    # The other gauntlet, closed round the shaft; its forearm comes up out of the shoulder.
+    f.shape("440,150! 502,150! 508,240! 436,240!", iron, shade=(6, 7))
+    f.shape("430,108 446,98 494,98 510,110 512,146 498,160 444,160 430,148", iron, shade=(7, 8), inner="".join(L(f"432,{y} 486,{y}", 5, dark(iron, .5)) for y in (114, 129, 144)))
+    f.shape("426,154! 514,154! 510,176! 430,176!", gold, shade=(4, 5), line=4.5)
     f.turn()
     helm(434, 226, 72, gold, 24, False)
     helm(256, 372, 158, iron)
