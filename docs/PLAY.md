@@ -40,7 +40,7 @@ Em Actions → **Play bundle** → Run workflow. O `.aab` aparece em Artifacts. 
   - **Recolhidos:** "Identificadores do dispositivo ou outros IDs" (o ID anónimo), "Informações pessoais → Nome" (o nome do herói), "Atividade na app → Outras ações" (as conclusões das missões em par).
   - **Finalidade:** funcionalidade da app. **Opcional:** sim. **Partilhados com terceiros:** não (a Google é fornecedora de serviços).
   - **Cifrados em trânsito:** sim. **Pedido de eliminação:** sim, saindo do par.
-  - Tudo o resto fica no dispositivo e não há conta.
+  - Tudo o resto fica no dispositivo e não há conta. A exceção é a cópia de segurança do Android (`allowBackup`), que vai para a conta Google do utilizador e a que não temos acesso; está explicada no `PRIVACY.md`.
 - **Declarações de permissões:**
   - *Alarmes exatos* (`SCHEDULE_EXACT_ALARM`): fechar o dia à meia-noite, terminar sessões de foco e lembretes escolhidos pelo utilizador.
   - *Serviço em primeiro plano `specialUse`*: sessão de foco com bloqueio de apps. Indica o subtipo e explica.
