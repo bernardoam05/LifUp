@@ -9,6 +9,7 @@ import com.lifup.app.domain.showStarter
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Alarm
+import com.lifup.app.ui.hero.BossFigure
 import com.lifup.app.ui.defTitle
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.rounded.EventRepeat
@@ -321,34 +322,41 @@ private fun BossCard(s: GameState, now: Long, onChallenge: (String) -> Unit) {
         onClick = { onChallenge(b.challenges().firstOrNull { it.status == QuestStatus.OPEN }?.id ?: b.challenge.id) },
     ) {
         if (theme != null) SeasonRibbon(theme)
+        // Compact: the boss, its name, health and the challenge; the challenge's details open on tap.
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(theme?.icon ?: Icons.Rounded.Whatshot, null, tint = if (b.defeated) p.green else tint)
-            Spacer(Modifier.width(8.dp))
-            Text(def.title.local(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            Pill(def.rank, if (def.rank == "S") p.red else p.gold)
-        }
-        // Compact: name, health and the challenge in one line; the challenge's details open on tap.
-        Spacer(Modifier.height(8.dp))
-        if (b.defeated) {
-            Text(stringResource(R.string.boss_defeated, shadow?.name?.local().orEmpty()), style = MaterialTheme.typography.bodyMedium, color = p.green)
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Bar(b.hp / b.maxHp.toFloat(), tint, height = 8.dp, modifier = Modifier.weight(1f))
-                Spacer(Modifier.width(8.dp))
-                Text("${b.hp} / ${b.maxHp}", style = MaterialTheme.typography.labelMedium, color = p.muted)
-            }
-            b.weakness?.let { w ->
-                val used = s.quests.count { it.bossWeak } >= Rules.BOSS_WEAK_PER_DAY
-                Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Whatshot, null, tint = if (used) p.dim else p.red, modifier = Modifier.size(14.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        if (used) stringResource(R.string.boss_weak_used)
-                        else stringResource(R.string.boss_weak, stringResource(familyName(w)), (Rules.BOSS_WEAK_BONUS * 100).toInt(), Rules.BOSS_WEAK_PER_DAY),
-                        style = MaterialTheme.typography.labelMedium, color = if (used) p.dim else p.text,
-                    )
+            BossFigure(def, 96.dp, b.defeated)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(def.title.local(), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Spacer(Modifier.width(8.dp))
+                    Pill(def.rank, if (def.rank == "S") p.red else p.gold)
+                }
+                Spacer(Modifier.height(8.dp))
+                if (b.defeated) {
+                    Text(stringResource(R.string.boss_defeated, shadow?.name?.local().orEmpty()), style = MaterialTheme.typography.bodyMedium, color = p.green)
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Bar(b.hp / b.maxHp.toFloat(), tint, height = 8.dp, modifier = Modifier.weight(1f))
+                        Spacer(Modifier.width(8.dp))
+                        Text("${b.hp} / ${b.maxHp}", style = MaterialTheme.typography.labelMedium, color = p.muted)
+                    }
+                    b.weakness?.let { w ->
+                        val used = s.quests.count { it.bossWeak } >= Rules.BOSS_WEAK_PER_DAY
+                        Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Whatshot, null, tint = if (used) p.dim else p.red, modifier = Modifier.size(14.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                if (used) stringResource(R.string.boss_weak_used)
+                                else stringResource(R.string.boss_weak, stringResource(familyName(w)), (Rules.BOSS_WEAK_BONUS * 100).toInt(), Rules.BOSS_WEAK_PER_DAY),
+                                style = MaterialTheme.typography.labelMedium, color = if (used) p.dim else p.text,
+                            )
+                        }
+                    }
                 }
             }
+        }
+        if (!b.defeated) {
             ChallengeRow(stringResource(R.string.boss_challenge_n, 1), b.challenge, isNew = false) { onChallenge(b.challenge.id) }
             val second = b.second
             when {

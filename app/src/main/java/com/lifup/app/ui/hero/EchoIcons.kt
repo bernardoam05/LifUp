@@ -127,6 +127,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -134,6 +135,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
+import com.lifup.app.domain.BossDef
 import com.lifup.app.domain.ShadowDef
 import com.lifup.app.ui.shadowIcon
 
@@ -261,11 +263,11 @@ private val ECHO_ICONS: Map<String, ImageVector> = mapOf(
 /** The echo's own figure, or its class's when it has none. */
 fun ShadowDef.figure(): ImageVector = icon?.let { ECHO_ICONS[it] } ?: shadowIcon(shadowClass)
 
-/** Below this an emblem uses the sprite's "icon" cut: figure only, tighter framing, heavier outline. */
+/** Below this an emblem uses the sprite's "icon" cut: smaller, with a heavier outline. */
 private val ICON_CUT = 48.dp
 
 /**
- * The echo's rendered sprite (tools/blender: echo_<id>.webp, and echo_<id>_icon.webp for small
+ * The echo's rendered sprite (tools/echo_art: echo_<id>.webp, and echo_<id>_icon.webp for small
  * emblems), or 0 when it has none. Kept from resource shrinking by res/raw/keep.xml.
  */
 @SuppressLint("DiscouragedApi")
@@ -295,4 +297,20 @@ fun EchoFigure(def: ShadowDef, size: Dp, tint: Color? = null, modifier: Modifier
     } else {
         Icon(def.figure(), null, tint = tint ?: Color.White.copy(alpha = 0.92f), modifier = modifier.size(size * 0.58f))
     }
+}
+
+/** The boss's drawing (tools/echo_art: boss_<id>.webp), greyed out once beaten; nothing when it has none. */
+@SuppressLint("DiscouragedApi")
+@Composable
+fun BossFigure(def: BossDef, size: Dp, defeated: Boolean, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val sprite = remember(def.id) {
+        context.resources.getIdentifier("boss_" + def.id.removePrefix("boss_"), "drawable", context.packageName)
+    }
+    if (sprite == 0) return
+    Image(
+        painterResource(sprite), null, modifier.size(size), contentScale = ContentScale.Fit,
+        alpha = if (defeated) 0.5f else 1f,
+        colorFilter = if (defeated) ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) else null,
+    )
 }

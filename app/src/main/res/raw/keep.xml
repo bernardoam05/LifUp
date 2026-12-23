@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Echo sprites are looked up by name (EchoFigure), so the shrinker can't see them used. -->
+<!-- Echo and boss sprites are looked up by name (EchoFigure, BossFigure), so the shrinker can't see them used. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@drawable/echo_*" />
+    tools:keep="@drawable/echo_*,@drawable/boss_*" />

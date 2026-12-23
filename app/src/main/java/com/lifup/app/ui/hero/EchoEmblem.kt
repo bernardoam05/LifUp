@@ -119,9 +119,10 @@ fun EchoEmblem(def: ShadowDef, known: Boolean, size: Dp, modifier: Modifier = Mo
             contentAlignment = Alignment.Center,
         ) {
             // Unknown: a smaller, lighter silhouette, so it stays clear of the frame and doesn't melt into its border.
-            if (known) EchoFigure(def, size = inner * 0.86f)
-            else EchoFigure(def, size = inner * 0.74f, tint = c.dim.copy(alpha = 0.4f))
+            if (!known) EchoFigure(def, size = inner * 0.66f, tint = c.dim.copy(alpha = 0.4f))
             if (!known) Text("?", color = c.dim, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.22f).sp, modifier = Modifier.align(Alignment.BottomEnd))
         }
+        // Drawn over the frame, not inside it: horns, wings and swords step out instead of being cut off.
+        if (known) EchoFigure(def, size = inner * 0.9f)
     }
 }
