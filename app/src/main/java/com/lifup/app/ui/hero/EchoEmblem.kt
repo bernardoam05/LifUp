@@ -118,7 +118,9 @@ fun EchoEmblem(def: ShadowDef, known: Boolean, size: Dp, modifier: Modifier = Mo
                 .then(if (mythic && aura == EchoAura.SPIN) Modifier else Modifier.border(borderWidth, if (known) rank else c.border, shape)),
             contentAlignment = Alignment.Center,
         ) {
-            EchoFigure(def, size = inner * 0.86f, tint = if (known) null else c.border)
+            // Unknown: a smaller, lighter silhouette, so it stays clear of the frame and doesn't melt into its border.
+            if (known) EchoFigure(def, size = inner * 0.86f)
+            else EchoFigure(def, size = inner * 0.74f, tint = c.dim.copy(alpha = 0.4f))
             if (!known) Text("?", color = c.dim, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.22f).sp, modifier = Modifier.align(Alignment.BottomEnd))
         }
     }
