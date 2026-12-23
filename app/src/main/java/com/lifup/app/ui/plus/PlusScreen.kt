@@ -62,6 +62,7 @@ fun PlusScreen(onBack: () -> Unit) {
     val offers by PlusBilling.offers.collectAsState()
     val thanks by PlusBilling.thanks.collectAsState()
     LaunchedEffect(Unit) { PlusBilling.start(context) }
+    val unreachable by PlusBilling.unreachable.collectAsState()
     fun price(id: String) = offers.firstOrNull { it.id == id }?.price
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
@@ -105,6 +106,10 @@ fun PlusScreen(onBack: () -> Unit) {
                     stringResource(R.string.plus_buy), onClick = { activity?.let { PlusBilling.buy(it, PlusProducts.PLUS) } },
                     modifier = Modifier.fillMaxWidth(), enabled = price(PlusProducts.PLUS) != null,
                 )
+                if (unreachable && price(PlusProducts.PLUS) == null) {
+                    Text(stringResource(R.string.plus_store_unreachable), style = MaterialTheme.typography.bodySmall, color = p.muted, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                    TextButton(onClick = { PlusBilling.start(context) }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.plus_store_retry), color = p.accent) }
+                }
                 Text(stringResource(R.string.plus_buy_note), style = MaterialTheme.typography.labelSmall, color = p.dim, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
             }
         }

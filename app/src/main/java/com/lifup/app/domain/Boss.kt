@@ -178,7 +178,7 @@ fun Tx.rollPortal() {
     s = s.copy(portalRollHour = hourKey)
     if (s.portalDay != ctx.todayKey) s = s.copy(portalDay = ctx.todayKey, portalsToday = 0)
     expirePortal()
-    if (s.daily.paused || !s.has(Feature.PORTAL)) return
+    if (s.daily.paused || s.isAway(ctx.today) || !s.has(Feature.PORTAL)) return
     if (s.portal != null || ctx.hour !in Rules.PORTAL_HOURS || s.portalsToday >= Rules.MAX_PORTALS_PER_DAY) return
     if (ctx.rng.nextDouble() >= Rules.PORTAL_CHANCE) return
     openPortal()

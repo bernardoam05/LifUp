@@ -34,6 +34,9 @@ object PlusBilling {
 
     private val _offers = MutableStateFlow<List<Offer>>(emptyList())
     val offers: StateFlow<List<Offer>> = _offers
+    private val _unreachable = MutableStateFlow(false)
+    /** Play didn't answer with the prices: the screen says so and offers to try again. */
+    val unreachable: StateFlow<Boolean> = _unreachable
     /** A thank-you after a tip, shown once. */
     val thanks = MutableStateFlow(false)
 
@@ -42,7 +45,8 @@ object PlusBilling {
 
     fun start(context: Context) {
         if (BuildConfig.PLUS_FREE) LifUpApp.store.fire { setPlus(true) }
-        if (client != null) return
+        _unreachable.value = false
+        if (client != null) { if (_offers.value.isEmpty()) loadOffers(); return }
         val c = BillingClient.newBuilder(context.applicationContext)
             .setListener { result, purchases -> if (result.responseCode == BillingClient.BillingResponseCode.OK) purchases?.forEach(::handle) }
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
@@ -50,7 +54,12 @@ object PlusBilling {
         client = c
         c.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
-                if (result.responseCode != BillingClient.BillingResponseCode.OK) return
+                if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+                    Log.w(TAG, "setup failed: ${result.debugMessage}")
+                    client = null // a new connection next time, or nothing could be bought until a restart
+                    _unreachable.value = true
+                    return
+                }
                 loadOffers()
                 restore()
             }
@@ -66,9 +75,10 @@ object PlusBilling {
             QueryProductDetailsParams.Product.newBuilder().setProductId(it).setProductType(BillingClient.ProductType.INAPP).build()
         }
         c.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(products).build()) { result, found ->
-            if (result.responseCode != BillingClient.BillingResponseCode.OK) return@queryProductDetailsAsync
+            if (result.responseCode != BillingClient.BillingResponseCode.OK) { _unreachable.value = true; return@queryProductDetailsAsync }
             found.productDetailsList.forEach { details[it.productId] = it }
             _offers.value = found.productDetailsList.mapNotNull { d -> d.oneTimePurchaseOfferDetails?.let { Offer(d.productId, it.formattedPrice) } }
+            _unreachable.value = _offers.value.none { it.id == PlusProducts.PLUS }
         }
     }
 

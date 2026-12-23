@@ -1,5 +1,8 @@
 package com.lifup.app.system
 
+import com.lifup.app.domain.comebackToday
+import com.lifup.app.domain.isAway
+import com.lifup.app.domain.startSeen
 import com.lifup.app.domain.nextBlockBoundary
 import com.lifup.app.domain.openBedtime
 import com.lifup.app.domain.dayGoal
@@ -58,25 +61,28 @@ object Alarms {
         // CoreQuest+: a scheduled block starting or ending starts or stops the blocker.
         s.nextBlockBoundary(now, ctx.zone)?.let { candidates += it + 500 }
         nextPortalRoll(s, ctx)?.let { candidates += it }
-        if (!reminderDone && s.settings.notifications) {
+        // Someone away only wakes the phone for their own reminders and the odd word from the Core.
+        val away = s.isAway(ctx.today)
+        val nudges = s.settings.notifications && !away
+        if (!reminderDone && s.settings.notifications && (!away || s.comebackToday(ctx.today) != null)) {
             val at = ctx.atHour(ctx.today, s.settings.reminderHour)
             if (at > now) candidates += at
         }
         // Sunday evening nudge while the weekly boss is still standing.
-        if (s.settings.notifications && ctx.today.dayOfWeek == java.time.DayOfWeek.SUNDAY && s.boss?.defeated == false) {
+        if (nudges && ctx.today.dayOfWeek == java.time.DayOfWeek.SUNDAY && s.boss?.defeated == false) {
             val at = ctx.atHour(ctx.today, Rules.BOSS_NUDGE_HOUR)
             if (at > now) candidates += at
         }
         if (s.settings.notifications) candidates += s.reminderTimes(ctx).map { it.at }.filter { it > now }
-        if (s.settings.notifications && s.secondChallengeUnseen()) {
+        if (nudges && s.secondChallengeUnseen()) {
             val at = ctx.atHour(ctx.today, Rules.BOSS_SECOND_HOUR)
             if (at > now) candidates += at
         }
-        if (s.settings.notifications && s.openAvoids().isNotEmpty()) {
+        if (nudges && s.openAvoids().isNotEmpty()) {
             val at = ctx.atMinute(ctx.today, Rules.AVOID_CHECK_MIN)
             if (at > now) candidates += at
         }
-        if (s.settings.notifications && s.openBedtime() != null) {
+        if (nudges && s.openBedtime() != null) {
             val at = ctx.atMinute(ctx.today, Rules.BEDTIME_NUDGE_MIN)
             if (at > now) candidates += at
         }
@@ -89,7 +95,7 @@ object Alarms {
      */
     private fun nextPortalRoll(s: GameState, ctx: Ctx): Long? {
         val opened = if (s.portalDay == ctx.todayKey) s.portalsToday else 0
-        if (s.portal != null || opened >= Rules.MAX_PORTALS_PER_DAY) return null
+        if (s.portal != null || s.isAway(ctx.today) || opened >= Rules.MAX_PORTALS_PER_DAY) return null
         val next = ctx.hour + 1
         return if (next in Rules.PORTAL_HOURS) ctx.atHour(ctx.today, next) + 1_000 else null
     }
@@ -127,6 +133,14 @@ object Alarms {
                 (!s.daily.rest || it.sideId != null)
         }
         fun sent(r: DueReminder) = prefs.edit().putLong("rem_${r.itemId}", r.at).apply()
+        // Away: the reminders they set themselves still ring; of the app's own, only a few words, further and further apart.
+        if (s.isAway(ctx.today)) {
+            due.forEach { sent(it); personalReminder(context, s, it, lang, ctx) }
+            val word = s.comebackToday(ctx.today) ?: return
+            if (ctx.hour < s.settings.reminderHour || reminderSentToday(context, ctx.todayKey)) return
+            prefs.edit().putString("reminder", ctx.todayKey).apply()
+            return Notifications.comeback(context, word, s)
+        }
         if (s.daily.rest) return due.forEach { sent(it); personalReminder(context, s, it, lang, ctx) }
         if (ctx.hour >= s.settings.reminderHour && !reminderSentToday(context, ctx.todayKey)) {
             prefs.edit().putString("reminder", ctx.todayKey).apply()
@@ -136,7 +150,7 @@ object Alarms {
                 folded.forEach(::sent)
                 due = due - folded.toSet()
                 val titles = folded.mapNotNull { r -> s.quests.firstOrNull { it.id == r.questId }?.let { com.lifup.app.ui.questTitle(it, lang) } }
-                Notifications.reminder(context, s.dayGoal(), titles)
+                Notifications.reminder(context, s.dayGoal(), s.player.streak, titles)
             }
         }
         due.forEach { sent(it); personalReminder(context, s, it, lang, ctx) }
@@ -208,6 +222,7 @@ object Alarms {
                 if (prefs.getString("limit_$k", "") != s.day || s.dailyQuests.none { it.auto == k && it.status == QuestStatus.OPEN }) add(Notifications.ID_LIMIT + k.ordinal)
             }
             if (s.portal == null) add(Notifications.ID_PORTAL)
+            if (!s.isAway(ctx.today)) add(Notifications.ID_COMEBACK)
             if (s.focus == null) add(Notifications.ID_POMODORO)
             if (!s.penalty.active) add(Notifications.ID_PENALTY)
             // A reminder goes once its mission or side quest is done (or gone with the day).
@@ -221,7 +236,7 @@ object Alarms {
 
     /** Once a day per mission: a measured limit (screen or distraction time) is about to break. */
     fun maybeWarnLimits(context: Context, s: GameState) {
-        if (!s.settings.notifications || s.daily.rest) return
+        if (!s.settings.notifications || s.daily.rest || s.isAway(s.ctx(LifUpApp.store.content, System.currentTimeMillis()).today)) return
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val lang = java.util.Locale.getDefault().language
         s.limitsNearing().forEach { (q, left) ->
@@ -239,7 +254,7 @@ private fun BroadcastReceiver.tick(context: Context) {
     val store = LifUpApp.store
     store.scope.launch {
         try {
-            val s = AutoTracker.dispatchCatchingUp(context) { rollPortal() }
+            val s = AutoTracker.dispatchCatchingUp(context) { startSeen(); rollPortal() }
             Alarms.maybeRemind(context, s)
             SystemSync.apply(context, s)
         } finally {

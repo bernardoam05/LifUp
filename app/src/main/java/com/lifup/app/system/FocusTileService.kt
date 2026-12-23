@@ -6,6 +6,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import com.lifup.app.LifUpApp
 import com.lifup.app.R
+import com.lifup.app.domain.markSeen
 import com.lifup.app.domain.FocusSession
 import com.lifup.app.domain.startFocus
 import com.lifup.app.domain.stopFocus
@@ -26,7 +27,7 @@ class FocusTileService : TileService() {
             val f = s.focus
             if (f == null) {
                 val blocks = s.settings.blockedApps.isNotEmpty() && Permissions.blockerReady(this@FocusTileService)
-                store.dispatch { startFocus(FocusSession(0, s.settings.focusMinutes, blockApps = blocks)) }
+                store.dispatch { markSeen(); startFocus(FocusSession(0, s.settings.focusMinutes, blockApps = blocks)) }
             } else if (!f.strict) {
                 store.dispatch { stopFocus() }
             }

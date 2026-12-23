@@ -432,8 +432,16 @@
     <string name="notif_pomodoro_text">%1$d min · cycle %2$d of %3$d</string>
     <string name="notif_penalty_title">Penalty applied</string>
     <string name="notif_penalty_text">Yesterday\'s missions failed. Clear %1$d penalty missions.</string>
-    <string name="notif_reminder_title">Streak at risk</string>
-    <string name="notif_reminder_text">%1$d more missions keep your streak today.</string>
+    <string name="notif_reminder_streak_title">Day %1$d is within reach</string>
+    <string name="notif_reminder_first_title">Today can be day 1</string>
+    <plurals name="notif_reminder_streak_text">
+        <item quantity="one">%1$d more mission and your streak grows tonight.</item>
+        <item quantity="other">%1$d more missions and your streak grows tonight.</item>
+    </plurals>
+    <plurals name="notif_reminder_first_text">
+        <item quantity="one">%1$d mission is all it takes to start a streak.</item>
+        <item quantity="other">%1$d missions are all it takes to start a streak.</item>
+    </plurals>
     <string name="block_focus_title">Focus in progress</string>
     <string name="block_penalty_title">Penalty active</string>
     <string name="block_penalty_text">This app is blocked. Clear your penalty missions first.</string>
@@ -1129,4 +1137,22 @@
     <string name="onb_penalty_note">A failed day costs XP and gold. The first two days are practice: they cost nothing.</string>
     <string name="toast_pair_paused_self">You were on a pause: the pair mission with %1$s didn\'t count, nothing lost</string>
     <string name="toast_pair_paused_partner">%1$s is on a pause: your part counts ×1, no cut</string>
+    <string name="notif_away_open_title">Nothing more to lose</string>
+    <string name="notif_away_open_text">While you\'re away, your progress stays put. When you feel like it, one mission is enough to start again.</string>
+    <string name="notif_away_week_title">You\'ve completed %1$d missions</string>
+    <string name="notif_away_week_text">Nobody can take those from you. The next one can be the smallest on the list.</string>
+    <string name="notif_away_fortnight_title">Level %1$d is still yours</string>
+    <string name="notif_away_fortnight_text">Your level, your Echoes and your best streak are right where you left them. Got 5 minutes for some focus?</string>
+    <string name="notif_away_last_title">Last message, promise</string>
+    <string name="notif_away_last_text">We\'ll go quiet now. If you ever feel like it, your Core will be here, at level %1$d.</string>
+    <string name="welcome_back_title">Welcome back</string>
+    <plurals name="welcome_back_days">
+        <item quantity="one">%1$d day away</item>
+        <item quantity="other">%1$d days away</item>
+    </plurals>
+    <string name="welcome_back_text">Your level and your Echoes are as you left them. Today counts from zero: one mission is a good start.</string>
+    <string name="welcome_back_best">Your best streak is still on record: %1$s.</string>
+    <string name="welcome_back_cost">The first days cost %1$d XP and %2$d gold. After that, nothing.</string>
+    <string name="plus_store_unreachable">Couldn\'t reach the Play Store.</string>
+    <string name="plus_store_retry">Try again</string>
 </resources>

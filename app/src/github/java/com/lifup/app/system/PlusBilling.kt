@@ -14,6 +14,7 @@ object PlusBilling {
     const val available = false
     data class Offer(val id: String, val price: String)
     val offers: StateFlow<List<Offer>> = MutableStateFlow(emptyList())
+    val unreachable: StateFlow<Boolean> = MutableStateFlow(false)
     /** A thank-you after a tip, shown once. */
     val thanks = MutableStateFlow(false)
     fun start(context: Context) {

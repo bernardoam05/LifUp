@@ -222,6 +222,8 @@ object Rules {
 
     /** A pause (holidays, illness): at most this many days at once, and this many over any year. */
     const val PAUSE_MAX_DAYS = 14
+    /** Days without opening the app that still cost what a failed day costs; from the next one on nothing is lost. */
+    const val AWAY_LOSS_DAYS = 2
     const val PAUSE_DAYS_PER_YEAR = 28
     const val PAUSE_DAYS_KEPT = 60
     /** Rest days must be called before this hour, not as a last-minute escape. */

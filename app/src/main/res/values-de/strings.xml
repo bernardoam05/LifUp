@@ -431,8 +431,16 @@
     <string name="notif_pomodoro_text">%1$d Min · Zyklus %2$d von %3$d</string>
     <string name="notif_penalty_title">Strafe verhängt</string>
     <string name="notif_penalty_text">Die Missionen von gestern sind gescheitert. Erledige %1$d Strafmissionen.</string>
-    <string name="notif_reminder_title">Serie in Gefahr</string>
-    <string name="notif_reminder_text">Noch %1$d Missionen, um heute deine Serie zu halten.</string>
+    <string name="notif_reminder_streak_title">Tag %1$d ist in Reichweite</string>
+    <string name="notif_reminder_first_title">Heute kann Tag 1 sein</string>
+    <plurals name="notif_reminder_streak_text">
+        <item quantity="one">Noch %1$d Mission und deine Serie wächst heute Abend.</item>
+        <item quantity="other">Noch %1$d Missionen und deine Serie wächst heute Abend.</item>
+    </plurals>
+    <plurals name="notif_reminder_first_text">
+        <item quantity="one">%1$d Mission reicht, um eine Serie zu starten.</item>
+        <item quantity="other">%1$d Missionen reichen, um eine Serie zu starten.</item>
+    </plurals>
     <string name="block_focus_title">Fokus läuft</string>
     <string name="block_penalty_title">Strafe aktiv</string>
     <string name="block_penalty_text">Diese App ist gesperrt. Erledige zuerst deine Strafmissionen.</string>
@@ -1128,4 +1136,22 @@
     <string name="onb_penalty_note">Ein verpasster Tag kostet XP und Gold. Die ersten zwei Tage sind Übung: Sie kosten nichts.</string>
     <string name="toast_pair_paused_self">Du warst in einer Pause: Die Paarmission mit %1$s zählte nicht, nichts verloren</string>
     <string name="toast_pair_paused_partner">%1$s macht Pause: Dein Teil zählt ×1, ohne Abzug</string>
+    <string name="notif_away_open_title">Du verlierst nichts mehr</string>
+    <string name="notif_away_open_text">Solange du weg bist, bleibt dein Fortschritt, wie er ist. Wenn du Lust hast, reicht eine Mission für den Neustart.</string>
+    <string name="notif_away_week_title">Du hast schon %1$d Missionen geschafft</string>
+    <string name="notif_away_week_text">Die nimmt dir niemand. Die nächste darf die kleinste auf der Liste sein.</string>
+    <string name="notif_away_fortnight_title">Level %1$d gehört weiter dir</string>
+    <string name="notif_away_fortnight_text">Dein Level, deine Echos und deine beste Serie sind da, wo du sie gelassen hast. Hast du 5 Minuten für etwas Fokus?</string>
+    <string name="notif_away_last_title">Letzte Nachricht, versprochen</string>
+    <string name="notif_away_last_text">Ab jetzt sind wir still. Wenn du irgendwann Lust hast, ist dein Core hier, auf Level %1$d.</string>
+    <string name="welcome_back_title">Schön, dich zu sehen</string>
+    <plurals name="welcome_back_days">
+        <item quantity="one">%1$d Tag weg</item>
+        <item quantity="other">%1$d Tage weg</item>
+    </plurals>
+    <string name="welcome_back_text">Dein Level und deine Echos sind, wie du sie gelassen hast. Heute zählt von null: Eine Mission ist ein guter Anfang.</string>
+    <string name="welcome_back_best">Deine beste Serie bleibt gespeichert: %1$s.</string>
+    <string name="welcome_back_cost">Die ersten Tage haben %1$d XP und %2$d Gold gekostet. Danach nichts mehr.</string>
+    <string name="plus_store_unreachable">Der Play Store ist nicht erreichbar.</string>
+    <string name="plus_store_retry">Erneut versuchen</string>
 </resources>

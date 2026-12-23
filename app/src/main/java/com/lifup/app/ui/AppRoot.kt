@@ -146,6 +146,9 @@ val LocalSnackbar = staticCompositionLocalOf { SnackbarHostState() }
 /** Lets nested screens switch tabs (e.g. "start focus" from a quest). */
 val LocalTabSwitcher = staticCompositionLocalOf<(Tab) -> Unit> { {} }
 
+/** Opens CoreQuest+ from wherever something of it is shown locked. */
+val LocalOpenPlus = staticCompositionLocalOf<() -> Unit> { {} }
+
 @Composable
 fun AppRoot(deepLink: String?, onDeepLinkConsumed: () -> Unit) {
     val s = gameState()
@@ -167,6 +170,7 @@ fun AppRoot(deepLink: String?, onDeepLinkConsumed: () -> Unit) {
                         openSettings = { nav.navigate("settings") },
                         openForge = { nav.navigate("forge") },
                         openDef = { nav.navigate("forge/$it") },
+                        openPlus = { nav.navigate("plus") },
                     )
                 }
                 composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }, openForge = { nav.navigate("forge") }, openPlus = { nav.navigate("plus") }) }
@@ -198,6 +202,7 @@ private fun MainScaffold(
     openSettings: () -> Unit,
     openForge: () -> Unit,
     openDef: (String) -> Unit,
+    openPlus: () -> Unit,
 ) {
     val pager = rememberPagerState(initialPage = Tab.TODAY.ordinal) { Tab.entries.size }
     val scope = rememberCoroutineScope()
@@ -239,7 +244,7 @@ private fun MainScaffold(
         lastPage = pager.settledPage
     }
     val snackbar = remember { SnackbarHostState() }
-    CompositionLocalProvider(LocalSnackbar provides snackbar, LocalTabSwitcher provides goTo) {
+    CompositionLocalProvider(LocalSnackbar provides snackbar, LocalTabSwitcher provides goTo, LocalOpenPlus provides openPlus) {
         Scaffold(
             containerColor = Lif.colors.bg,
             contentWindowInsets = WindowInsets(0),

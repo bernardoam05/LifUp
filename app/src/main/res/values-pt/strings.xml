@@ -413,8 +413,16 @@
     <string name="notif_pomodoro_text">%1$d min · ciclo %2$d de %3$d</string>
     <string name="notif_penalty_title">Penalização aplicada</string>
     <string name="notif_penalty_text">As missões de ontem falharam. Cumpre %1$d missões de penalização.</string>
-    <string name="notif_reminder_title">Sequência em risco</string>
-    <string name="notif_reminder_text">Faltam %1$d missões para manteres a sequência hoje.</string>
+    <string name="notif_reminder_streak_title">O dia %1$d está ao teu alcance</string>
+    <string name="notif_reminder_first_title">Hoje pode ser o dia 1</string>
+    <plurals name="notif_reminder_streak_text">
+        <item quantity="one">Mais %1$d missão e a sequência cresce esta noite.</item>
+        <item quantity="other">Mais %1$d missões e a sequência cresce esta noite.</item>
+    </plurals>
+    <plurals name="notif_reminder_first_text">
+        <item quantity="one">Basta %1$d missão para começares uma sequência.</item>
+        <item quantity="other">Bastam %1$d missões para começares uma sequência.</item>
+    </plurals>
     <string name="block_focus_title">Foco em curso</string>
     <string name="block_penalty_title">Penalização ativa</string>
     <string name="block_penalty_text">Esta app está bloqueada. Cumpre primeiro as missões de penalização.</string>
@@ -1110,4 +1118,22 @@
     <string name="onb_penalty_note">Um dia falhado custa XP e ouro. Os dois primeiros dias são de treino: não custam nada.</string>
     <string name="toast_pair_paused_self">Estavas em pausa: a missão em par com %1$s não contou, sem perdas</string>
     <string name="toast_pair_paused_partner">%1$s está em pausa: a tua parte conta ×1, sem corte</string>
+    <string name="notif_away_open_title">Não perdes mais nada</string>
+    <string name="notif_away_open_text">Enquanto estás fora, o teu progresso fica quieto. Quando te apetecer, uma missão chega para recomeçar.</string>
+    <string name="notif_away_week_title">Já fizeste %1$d missões</string>
+    <string name="notif_away_week_text">Essas ninguém te tira. A próxima pode ser a mais pequena da lista.</string>
+    <string name="notif_away_fortnight_title">O nível %1$d continua teu</string>
+    <string name="notif_away_fortnight_text">O nível, os Ecos e a melhor sequência estão onde os deixaste. Tens 5 minutos para um foco?</string>
+    <string name="notif_away_last_title">Última mensagem, prometido</string>
+    <string name="notif_away_last_text">A partir daqui ficamos em silêncio. Se um dia te apetecer, a tua Core está cá, no nível %1$d.</string>
+    <string name="welcome_back_title">Que bom ver-te</string>
+    <plurals name="welcome_back_days">
+        <item quantity="one">%1$d dia fora</item>
+        <item quantity="other">%1$d dias fora</item>
+    </plurals>
+    <string name="welcome_back_text">O nível e os Ecos estão como os deixaste. Hoje conta do zero: uma missão é um bom começo.</string>
+    <string name="welcome_back_best">A tua melhor sequência continua registada: %1$s.</string>
+    <string name="welcome_back_cost">Os primeiros dias custaram %1$d XP e %2$d de ouro. Depois disso, nada.</string>
+    <string name="plus_store_unreachable">Não foi possível contactar a Play Store.</string>
+    <string name="plus_store_retry">Tentar de novo</string>
 </resources>

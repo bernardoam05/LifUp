@@ -7,6 +7,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableStateOf
+import com.lifup.app.domain.markSeen
 import com.lifup.app.domain.rollPortal
 import com.lifup.app.system.AppVisibility
 import com.lifup.app.system.AutoTracker
@@ -56,7 +57,7 @@ class AppActivity : ComponentActivity() {
         AppVisibility.foreground = true
         val app = applicationContext
         LifUpApp.store.scope.launch {
-            AutoTracker.dispatchCatchingUp(app) { rollPortal() }
+            AutoTracker.dispatchCatchingUp(app) { markSeen(); rollPortal() }
             AutoTracker.sync(app)
         }
         LifUpApp.store.scope.launch { Updater.check(app) }
@@ -65,6 +66,8 @@ class AppActivity : ComponentActivity() {
 
     override fun onStop() {
         AppVisibility.foreground = false
+        // Left open past midnight, the visit belongs to the new day too.
+        LifUpApp.store.fire { markSeen() }
         // Leaving the app: the moment the launcher icon can follow the Core's form without anyone watching.
         com.lifup.app.system.IconSwitcher.apply(applicationContext, LifUpApp.store.current)
         super.onStop()

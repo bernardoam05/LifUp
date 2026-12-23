@@ -124,6 +124,8 @@ private fun Tx.closeDay(day: LocalDate) {
             if (restored) s = s.copy(recoveryWeek = weekOf(day))
             setStreak((if (restored) recovery!!.streak else s.player.streak) + 1)
         }
+        // Gone for days: the streak ends, but nobody is there to be charged for more missions.
+        s.isAway(day) -> { setStreak(0); s = s.copy(recovery = null) }
         else -> {
             val result = applyFailure(daily, failed, total, ratio, weekOf(day), skipped)
             penaltyInfo = result.first
@@ -132,6 +134,9 @@ private fun Tx.closeDay(day: LocalDate) {
     }
 
     if (gapPaused) markPausedGap(day.plusDays(1), ctx.today.minusDays(1))
+    val away = s.isAway(day)
+    // Paused days were announced: the time away starts counting after them.
+    if (s.lastSeen != null && (s.daily.paused || gapPaused)) s = s.copy(lastSeen = maxOf(s.lastSeen!!, (if (gapPaused) ctx.today.minusDays(1) else day).toString()))
     // An echo that absorbs the penalty saves the load as it saves the streak.
     updateLoad(
         (passed || penaltyInfo?.absorbedBy != null) && !rest, perfect && !rest, rest, skipped = skipped,
@@ -142,7 +147,7 @@ private fun Tx.closeDay(day: LocalDate) {
 
     s = s.copy(dayLog = (s.dayLog + DayLog(day.toString(), done, daily.size, perfect && !rest, penaltyInfo != null && penaltyInfo.absorbedBy == null && !penaltyInfo.grace, rest, passed && !rest, sideFailed)).takeLast(Rules.DAY_LOG_DAYS))
     // A paused day has nothing to report; a week away shouldn't come back as seven cards.
-    if (!s.daily.paused) reward { Reward.DayReport(it, day.toString(), done, daily.size, perfect && !rest, rest, s.player.streak, bonusXp, penaltyInfo, streakSavedBy, passed && !rest, restored, sideFailed) }
+    if (!s.daily.paused && !away) reward { Reward.DayReport(it, day.toString(), done, daily.size, perfect && !rest, rest, s.player.streak, bonusXp, penaltyInfo, streakSavedBy, passed && !rest, restored, sideFailed) }
     // The perfect day's echo comes once the day is closed: avoid and limit missions can still break until midnight.
     if (perfect && !rest) rollExtraction()
 }

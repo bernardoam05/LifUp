@@ -13,6 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.lifup.app.AppActivity
 import com.lifup.app.R
+import com.lifup.app.domain.Comeback
 import com.lifup.app.domain.Rules
 import com.lifup.app.domain.text
 
@@ -34,6 +35,7 @@ object Notifications {
     private const val ID_TIMER = 1340
     const val ID_BOSS = 2007
     const val ID_BOSS2 = 2008
+    const val ID_COMEBACK = 2009
     const val ID_LIMIT = 2010
     const val ID_AVOID = 2020
     private const val ID_REMIND = 3000
@@ -136,14 +138,37 @@ object Notifications {
     )
 
     /** [alsoNow]: missions whose own reminder rang at the same time, named here instead of each ringing apart. */
-    fun reminder(context: Context, goal: com.lifup.app.domain.DayGoal, alsoNow: List<String> = emptyList()) = post(
+    fun reminder(context: Context, goal: com.lifup.app.domain.DayGoal, streak: Int, alsoNow: List<String> = emptyList()) = post(
         context, ID_REMINDER, CH_REMINDERS,
-        context.getString(if (goal.safe) R.string.notif_reminder_safe_title else R.string.notif_reminder_title),
+        when {
+            goal.safe -> context.getString(R.string.notif_reminder_safe_title)
+            streak > 0 -> context.getString(R.string.notif_reminder_streak_title, streak + 1)
+            else -> context.getString(R.string.notif_reminder_first_title)
+        },
         (if (goal.safe) context.getString(R.string.notif_reminder_safe_text, goal.total - goal.kept)
-        else context.getString(R.string.notif_reminder_text, goal.needed - goal.kept)) +
+        else (goal.needed - goal.kept).let { n ->
+            context.resources.getQuantityString(if (streak > 0) R.plurals.notif_reminder_streak_text else R.plurals.notif_reminder_first_text, n, n)
+        }) +
             (if (alsoNow.isEmpty()) "" else "\n" + context.getString(R.string.notif_reminder_also, alsoNow.joinToString(", "))),
         "today",
     )
+
+    /** A word to someone away: what they keep and one small way back in. No guilt, and the last one says it is the last. */
+    fun comeback(context: Context, word: Comeback, s: com.lifup.app.domain.GameState) {
+        val done = s.count(com.lifup.app.domain.StatKey.QUESTS_COMPLETED).toInt()
+        val level = s.player.level
+        val (title, text) = when (if (word == Comeback.WEEK && done < 5) Comeback.DOOR_OPEN else word) {
+            Comeback.WEEK ->
+                context.getString(R.string.notif_away_week_title, done) to context.getString(R.string.notif_away_week_text)
+            Comeback.DOOR_OPEN ->
+                context.getString(R.string.notif_away_open_title) to context.getString(R.string.notif_away_open_text)
+            Comeback.FORTNIGHT ->
+                context.getString(R.string.notif_away_fortnight_title, level) to context.getString(R.string.notif_away_fortnight_text)
+            Comeback.LAST ->
+                context.getString(R.string.notif_away_last_title) to context.getString(R.string.notif_away_last_text, level)
+        }
+        post(context, ID_COMEBACK, CH_REMINDERS, title, text, "today")
+    }
 
     /** A mission's or side quest's own reminder, with "done" ([doneAction], when one tap is enough) and "later". */
     fun personalReminder(context: Context, itemId: String, title: String, text: String, route: String, doneAction: String?) {

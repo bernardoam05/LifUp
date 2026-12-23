@@ -112,7 +112,7 @@ fun CoreSheet(s: GameState, onDismiss: () -> Unit) {
                     }
                 }
             }
-            CorePaints(s, shown)
+            CorePaints(s, shown, onDismiss)
             CoreSkins(s, shown)
         }
     }
@@ -201,8 +201,9 @@ fun paintName(p: com.lifup.app.domain.CorePaint) = when (p) {
 /** CoreQuest+ skins: the rank colours or a full-Core paint; without CoreQuest+ they show, locked. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CorePaints(s: GameState, stage: Int) {
+private fun CorePaints(s: GameState, stage: Int, closeSheet: () -> Unit) {
     val c = Lif.colors
+    val openPlus = com.lifup.app.ui.LocalOpenPlus.current
     Text(stringResource(R.string.core_paints), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
     Text(stringResource(if (s.plus) R.string.core_paints_hint else R.string.core_paints_plus), style = MaterialTheme.typography.bodySmall, color = c.muted)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 3) {
@@ -212,7 +213,7 @@ private fun CorePaints(s: GameState, stage: Int) {
             Column(
                 Modifier.width(96.dp).clip(RoundedCornerShape(12.dp))
                     .border(if (selected) 2.dp else 1.dp, if (selected) c.accent else c.border, RoundedCornerShape(12.dp))
-                    .clickable(enabled = usable) { act { wearPaint(paint) } }
+                    .clickable { if (usable) act { wearPaint(paint) } else { closeSheet(); openPlus() } }
                     .padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

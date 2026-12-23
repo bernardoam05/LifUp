@@ -340,6 +340,10 @@ sealed interface Reward {
         val sideMissed: Int = 0,
     ) : Reward
 
+    /** Back after days away: one card for all of them. [xpLost] and [goldLost] are what the first ones cost. */
+    @Serializable @SerialName("welcome_back")
+    data class WelcomeBack(override val id: Long, val days: Int, val xpLost: Int, val goldLost: Int, val bestStreak: Int) : Reward
+
     @Serializable @SerialName("week")
     data class WeekReport(
         override val id: Long,
@@ -448,6 +452,8 @@ data class GameState(
     val pauseUntil: String? = null,
     /** Days spent paused, for the yearly allowance. */
     val pausedDays: List<String> = emptyList(),
+    /** The last day the player opened the app or acted on a notification or widget (see Away.kt). */
+    val lastSeen: String? = null,
     /** Where the counters stood when this month began, for the monthly report. */
     val monthStart: MonthStart? = null,
     val penalty: Penalty = Penalty(),

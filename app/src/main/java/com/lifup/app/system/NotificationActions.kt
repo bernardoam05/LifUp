@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.lifup.app.LifUpApp
+import com.lifup.app.domain.markSeen
 import com.lifup.app.domain.completeQuest
 import com.lifup.app.domain.completeSideQuest
 import com.lifup.app.domain.snoozeReminder
@@ -25,6 +26,7 @@ class NotificationActionReceiver : BroadcastReceiver() {
         LifUpApp.store.scope.launch {
             try {
                 LifUpApp.store.dispatch {
+                    markSeen()
                     when (intent.action) {
                         STOP_FOCUS -> stopFocus()
                         PAUSE_TIMER -> id?.let { pauseTimer(it) }

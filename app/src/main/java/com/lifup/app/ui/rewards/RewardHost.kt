@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -167,6 +168,11 @@ fun RewardHost(s: GameState) {
                     reward.itemId?.let { Line("+ " + content.itemById[it]?.name?.local().orEmpty()) }
                 }
                 is Reward.DayReport -> DayReportCard(reward, dismiss)
+                is Reward.WelcomeBack -> RewardCard(null, Lif.colors.accent, stringResource(R.string.welcome_back_title), pluralStringResource(R.plurals.welcome_back_days, reward.days, reward.days), dismiss, core = CoreMood.HAPPY) {
+                    Line(stringResource(R.string.welcome_back_text))
+                    if (reward.bestStreak > 0) Line(stringResource(R.string.welcome_back_best, pluralStringResource(R.plurals.days_count, reward.bestStreak, reward.bestStreak)), Lif.colors.gold)
+                    if (reward.xpLost > 0 || reward.goldLost > 0) Line(stringResource(R.string.welcome_back_cost, reward.xpLost, reward.goldLost), Lif.colors.muted)
+                }
                 is Reward.Unlocked -> RewardCard(Icons.Rounded.LockOpen, Lif.colors.accent, stringResource(R.string.reward_unlock_title), "", dismiss, core = CoreMood.EXCITED) {
                     reward.features.forEach { f ->
                         Line(stringResource(com.lifup.app.ui.components.featureName(f)), Lif.colors.accent)

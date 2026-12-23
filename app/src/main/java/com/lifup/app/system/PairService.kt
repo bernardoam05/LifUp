@@ -25,6 +25,7 @@ import com.lifup.app.domain.deadline
 import com.lifup.app.domain.defOf
 import com.lifup.app.domain.dropPair
 import com.lifup.app.domain.droppable
+import com.lifup.app.domain.isAway
 import com.lifup.app.domain.isCycleDay
 import com.lifup.app.domain.joined
 import com.lifup.app.domain.pairPauseSent
@@ -284,7 +285,7 @@ object PairService {
         val s = store.current
         s.activePairs().forEach { p ->
             val part = p.nudgeDue(now) ?: return@forEach
-            if (s.settings.notifications) {
+            if (s.settings.notifications && !s.isAway(s.ctx(store.content, now).today)) {
                 val mission = part.quest?.title?.text(java.util.Locale.getDefault().language).orEmpty()
                 Notifications.pairNudge(context, p.id, p.partnerName, mission, p.partnerDone(part.cycle))
             }

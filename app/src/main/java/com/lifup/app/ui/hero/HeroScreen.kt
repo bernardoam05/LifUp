@@ -238,6 +238,7 @@ internal fun Squad(s: GameState, onOpen: (String) -> Unit) {
 @Composable
 private fun SavedSquads(s: GameState) {
     val c = Lif.colors
+    val openPlus = com.lifup.app.ui.LocalOpenPlus.current
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
         repeat(com.lifup.app.domain.PlusRules.SQUAD_SLOTS) { i ->
             val saved = s.savedSquads.getOrNull(i).orEmpty()
@@ -247,9 +248,8 @@ private fun SavedSquads(s: GameState) {
                     .background(if (current) c.accent.copy(alpha = 0.15f) else c.panel)
                     .border(1.dp, if (current) c.accent else c.border, RoundedCornerShape(10.dp))
                     .combinedClickable(
-                        enabled = s.plus,
-                        onClick = { act { if (saved.isEmpty()) saveSquad(i) else loadSquad(i) } },
-                        onLongClick = { act { saveSquad(i) } },
+                        onClick = { if (!s.plus) openPlus() else act { if (saved.isEmpty()) saveSquad(i) else loadSquad(i) } },
+                        onLongClick = { if (!s.plus) openPlus() else act { saveSquad(i) } },
                     ),
                 contentAlignment = Alignment.Center,
             ) {
