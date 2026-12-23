@@ -553,6 +553,17 @@ def tube(name, path, radii, mat, segs=16, flat=1.0, cap=True, **kw):
     return finish(bm, name, mat, **kw)
 
 
+def ring(name, center, radius, thick, mat, axis="Y", squash=1.0, segs=20, **kw):
+    """A closed ring (torus) around `axis` through center; squash stretches it along Z (or X for axis Z)."""
+    cx, cy, cz = center
+    pts = []
+    for k in range(segs + 1):
+        a = 2 * math.pi * k / segs
+        u, v = math.cos(a) * radius, math.sin(a) * radius * squash
+        pts.append((cx + u, cy + v, cz) if axis == "Z" else (cx + u, cy, cz + v) if axis == "Y" else (cx, cy + u, cz + v))
+    return tube(name, pts, [thick] * (segs + 1), mat, segs=8, cap=False, **kw)
+
+
 def bezier(p0, p1, p2, n=8):
     p0, p1, p2 = Vector(p0), Vector(p1), Vector(p2)
     return [((1 - t) ** 2) * p0 + 2 * (1 - t) * t * p1 + t * t * p2
@@ -588,6 +599,7 @@ def halo(name, center, size, color, strength=2.0, falloff=2.2, squash=1.0):
     ob.location = center
     ob.scale = (size, 1, size * squash)
     ob["halo"] = True
+    ob["falloff"] = falloff
     return ob
 
 
@@ -617,6 +629,17 @@ def sparkles(anchors, color, count):
              (0.95, -0.45, 0.05), (-0.95, 0.05, 0.05), (-0.4, 1.05, 0.045)]
     for dx, dz, s in slots[:count]:
         star("sparkle", (cx + dx, -0.7, cz + dz), s, color)
+
+
+def embers(anchors, count):
+    """A boss's embers: small hot sparks rising around it, in place of sparkles."""
+    cx, _, cz = anchors["center"]
+    hot = glow_mat("ember", hex_lin("#FF5A1E"), 3.0, core=hex_lin("#FFD28A"))
+    slots = [(-0.7, 0.45), (0.72, 0.2), (-0.55, -0.4), (0.6, 0.75), (0.75, -0.3)]
+    for k, (dx, dz) in enumerate(slots[:count]):
+        sz = 0.035 + 0.015 * (k % 3)
+        ellipsoid("ember", (cx + dx, -0.7, cz + dz), (sz, sz, sz * 1.6), hot, outline=False, subsurf=1)
+        halo("ember_glow", (cx + dx, -0.75, cz + dz), sz * 4, hex_lin("#FF3A1E"), strength=1.4)
 
 
 def box(name, center, half, mat, bevel=0.15, rot=(0, 0, 0), **kw):
@@ -670,7 +693,21 @@ def face(center, size, accent, eyes="round", lip=None):
     dark = toon("face", (0.012, 0.008, 0.02, 1), rim=mix(accent, (0, 0, 0, 1), 0.4),
                 rim_strength=0.5, glow=0.0, noise=0.0)
     ellipsoid("face", center, (size, size * 0.5, size * 0.85), dark, width=STYLE["outline_w"] * 0.6)
+    if STYLE.get("boss"):
+        # bosses glare: hostile eyes, slanted down to the middle under a heavy brow
+        accent = STYLE["boss_eye"]
+        if eyes not in ("single", "visor", "three"):
+            eyes = "angry"
     eye = glow_mat("eye", accent, 3.0)
+    if eyes == "angry":
+        for s in (-1, 1):
+            ex, ez = cx + s * size * 0.4, cz + size * 0.04
+            ellipsoid("eye", (ex, cy - size * 0.42, ez), (size * 0.26, size * 0.09, size * 0.15), eye,
+                      rot=(0, s * 24, 0), outline=False)
+            box("brow", (cx + s * size * 0.36, cy - size * 0.5, ez + size * 0.2),
+                (size * 0.34, size * 0.05, size * 0.07), dark, bevel=0.3, rot=(0, s * 24, 0), outline=False)
+            halo("eye_glow", (ex, cy - size * 0.6, ez), size * 0.6, accent, strength=2.0, falloff=2.4)
+        return
     if eyes in ("single", "three"):
         ellipsoid("eye", (cx, cy - size * 0.42, cz + size * 0.05), (size * 0.3, size * 0.12, size * 0.32), eye,
                   outline=False)
@@ -809,7 +846,7 @@ def _tail(kind, root, body, accent_mat, dark, side=1.0):
 
 def base_beast(p, parts):
     plan = parts.get("body", "quadruped")
-    return {"quadruped": _quadruped, "brute": _brute, "bird": _bird, "arachnid": _arachnid,
+    return {"quadruped": _quadruped, "brute": _brute, "bird": _bird, "owl": _owl, "arachnid": _arachnid,
             "insect": _insect}[plan](p, parts)
 
 
@@ -819,8 +856,7 @@ def _quadruped(p, parts):
     body = skin(p, parts)
     dark = toon("dark", mix(p["body"], (0.0, 0.0, 0.0, 1), 0.6), rim=p["accent"], gloss=0.0)
     acc = toon("accent_part", p.get("second", p["accent"]), rim=p["accent"], glow=0.4)
-    tall = parts.get("legs") == "long"
-    lz = 0.15 if tall else 0.0
+    lz = {"long": 0.15, "short": -0.2}.get(parts.get("legs"), 0.0)
     # torso: one swept mass from chest to rump
     tube("torso", [(0, -0.36, 0.7 + lz), (0, -0.2, 0.72 + lz), (0, 0.15, 0.72 + lz), (0, 0.5, 0.68 + lz),
                    (0, 0.74, 0.64 + lz), (0, 0.86, 0.62 + lz)],
@@ -888,7 +924,44 @@ def _brute(p, parts):
     return {"shoulders": [(-0.55, -0.05, 1.12), (0.55, -0.05, 1.12)], "chest": (0, -0.5, 0.95),
             "head_top": (0, -0.18, hz + 0.36), "head_r": 0.42, "head_c": (0, -0.18, hz),
             "waist": (0, 0.05, 0.55, 0.56), "center": (0, 0, 0.85), "back": (0, 0.4, 1.1),
-            "hand_r": (0.78, -0.3, 0.2), "hand_l": (-0.78, -0.3, 0.2)}
+            "hand_r": (0.8, -0.5, 0.2), "hand_l": (-0.8, -0.5, 0.2)}  # in front of the fists, so props show
+
+
+def _owl(p, parts):
+    """Owl: upright round body, wings folded against the sides, short ear tufts and a pale
+    facial disc round the dark face."""
+    body = skin(p, parts)
+    pale = toon("owl_disc", p.get("disc", hex_lin("#E8D8B8")), rim=p["accent"], glow=0.4)
+    wing = toon("owl_wing", p.get("second", p["body"]), rim=p["accent"], glow=0.3)
+    beak = toon("beak", p.get("metal", (1.0, 0.7, 0.2, 1)), rim=p["accent"])
+    ellipsoid("body", (0, 0, 0.78), (0.52, 0.46, 0.72), body)
+    ellipsoid("breast", (0, -0.3, 0.62), (0.34, 0.2, 0.42), pale)
+    for k, (bx, bz) in enumerate(((-0.12, 0.72), (0.12, 0.72), (0.0, 0.56), (-0.14, 0.42), (0.14, 0.42))):
+        tube("breast_mark", [(bx - 0.05, -0.49, bz), (bx, -0.5, bz - 0.04), (bx + 0.05, -0.49, bz)], [0.018] * 3,
+             wing, segs=6, subsurf=0, outline=False)
+    for s in (-1, 1):
+        # folded wing: a long feathered blade lying along the side, tip down by the tail
+        ellipsoid("wing", (s * 0.46, -0.02, 0.7), (0.15, 0.32, 0.5), wing, rot=(8, s * -8, s * 6))
+        for k in range(3):
+            tube("wing_tip", [(s * 0.5, 0.05 + 0.06 * k, 0.32), (s * 0.48, 0.12 + 0.06 * k, 0.12 - 0.03 * k)],
+                 [0.06, 0.0], wing, flat=0.5, subsurf=1)
+        tube("leg", [(s * 0.16, -0.12, 0.14), (s * 0.17, -0.16, 0.03)], [0.06, 0.05], beak, subsurf=1)
+        for dx in (-0.06, 0.0, 0.06):
+            tube("toe", [(s * 0.17, -0.16, 0.03), (s * 0.17 + dx, -0.28, 0.0)], [0.03, 0.0], beak, subsurf=1)
+        # short tufts of feathers, not horns
+        tube("crest", bezier((s * 0.3, -0.05, 1.32), (s * 0.38, -0.02, 1.45), (s * 0.46, 0.02, 1.52), 4),
+             [0.09, 0.07, 0.04, 0.0], wing, flat=0.45)
+    tube("tail", [(0, 0.35, 0.35), (0, 0.5, 0.12)], [0.14, 0.0], wing, flat=0.4)
+    hz = 1.08
+    # facial disc: a pale heart-shaped rim the dark face sits in
+    disc = [(math.sin(a) * 0.5 * (1 + 0.12 * math.cos(2 * a)), -0.4, hz + math.cos(a) * 0.43 - 0.05 * math.cos(2 * a))
+            for a in (2 * math.pi * k / 28 for k in range(29))]
+    tube("owl_disc", disc, [0.1] * 29, pale, segs=10, cap=False, flat=0.55)
+    face((0, -0.42, hz), 0.34, p["accent"], parts.get("eyes", "round"))
+    tube("beak", [(0, -0.62, hz - 0.08), (0, -0.66, hz - 0.22)], [0.06, 0.0], beak, subsurf=1)
+    return {"shoulders": [(-0.42, -0.05, 1.05), (0.42, -0.05, 1.05)], "chest": (0, -0.52, 0.66),
+            "head_top": (0, 0, 1.45), "head_r": 0.45, "head_c": (0, 0, hz), "waist": (0, 0, 0.45, 0.5),
+            "center": (0, 0, 0.8), "back": (0, 0.45, 0.95), "hand_r": (0.6, -0.25, 0.5), "hand_l": (-0.6, -0.25, 0.5)}
 
 
 def _bird(p, parts):
@@ -1177,8 +1250,10 @@ def base_ancient(p, parts):
                 pattern=("stars", p["accent"], 6.0))
     ellipsoid("orb", (0, 0, hz), (0.72, 0.68, 0.72), body)
     halo("corona", (0, 0.6, hz), 1.25, p["accent"], strength=2.2, falloff=1.4)
-    ring = [(math.sin(a) * 1.05, -math.cos(a) * 0.3, hz + math.sin(a) * 0.25) for a in (2 * math.pi * k / 40 for k in range(41))]
-    tube("ring", ring, [0.05] * 41, _m("ring", p["metal"], p, glow=0.5), segs=8, cap=False)
+    tilt, rr = math.radians(16), 1.08
+    pts = [(math.cos(a) * rr, -math.sin(a) * rr * math.cos(tilt), hz - math.sin(a) * rr * math.sin(tilt) + math.cos(a) * 0.12)
+           for a in (2 * math.pi * k / 48 for k in range(49))]
+    tube("ring", pts, [0.045] * 49, _m("ring", p["metal"], p, glow=0.5), segs=8, cap=False, flat=0.5)
     face((0, -0.55, hz + 0.05), 0.4, p["accent"], parts.get("eyes", "round"))
     return {"shoulders": [(-0.62, -0.1, 1.45), (0.62, -0.1, 1.45)], "chest": (0, -0.7, hz - 0.35),
             "head_top": (0, 0, hz + 0.72), "head_r": 0.6, "head_c": (0, 0, hz), "waist": (0, 0, hz, 0.75),
@@ -1339,10 +1414,21 @@ def base_elemental(p, parts):
             pts = [(math.sin(t * 4 + k * 2) * (0.25 + 0.35 * t), 0.15, hz + 0.15 + 0.7 * t) for t in (i / 9 for i in range(10))]
             tube("gust", pts, [0.06 - 0.005 * i for i in range(10)], wm, segs=8)
     elif el == "door":
+        # a stone doorway behind it: posts, lintel arch, keystone, and a glowing portal filling it
         dm = _m("door", p["metal"], p, glow=0.4)
-        arc = [(math.sin(a) * 0.75, 0.35, 0.95 + math.cos(a) * 0.75) for a in (math.radians(-90 + 180 * k / 16) for k in range(17))]
-        tube("arch", [(-0.75, 0.35, 0.05)] + arc + [(0.75, 0.35, 0.05)], [0.1] * 19, dm, segs=10)
-        halo("door_glow", (0, 0.4, 0.95), 0.95, p["accent"], strength=1.2, squash=1.3)
+        w, top = 0.82, 1.35
+        for sx in (-1, 1):
+            box("door_post", (sx * w, 0.45, top / 2), (0.13, 0.13, top / 2 + 0.02), dm, bevel=0.3)
+            box("door_base", (sx * w, 0.45, 0.06), (0.17, 0.16, 0.07), dm, bevel=0.3)
+        arc = [(math.sin(a) * w, 0.45, top + math.cos(a) * w * 0.7) for a in (math.radians(-90 + 180 * k / 16) for k in range(17))]
+        tube("door_arch", arc, [0.13] * 17, dm, segs=10, flat=0.8)
+        box("door_key", (0, 0.4, top + w * 0.7 + 0.02), (0.1, 0.12, 0.13), _m("gold_p", _GOLD, p, glow=0.5), bevel=0.3)
+        bm = bmesh.new()
+        pts = [(-w + 0.1, 0.0), (w - 0.1, 0.0)] + [(math.sin(a) * (w - 0.1), top + math.cos(a) * (w - 0.1) * 0.7)
+                                                  for a in (math.radians(90 - 180 * k / 12) for k in range(13))]
+        bm.faces.new([bm.verts.new((px, 0.5, pz)) for px, pz in pts])
+        finish(bm, "door_portal", flat_mat("portal", mix(p["accent"], p["body"], 0.55), 1.4), outline=False, subsurf=0)
+        halo("door_glow", (0, 0.42, top * 0.75), 0.75, p["accent"], strength=1.2, squash=1.4)
     return {"shoulders": [(-0.46, -0.04, 1.0), (0.46, -0.04, 1.0)], "chest": (0, -0.48, 0.7),
             "head_top": (0, 0.05, hz + 0.68), "head_r": 0.48, "waist": (0, 0, 0.55, 0.44), "center": (0, 0, 0.95)}
 
@@ -1532,8 +1618,11 @@ def rank_parts(anchors, rank, p):
         halo("crown_glow", (x, y - 0.4, z + 0.1), 0.5, hex_lin("#FFC83D"), strength=1.0)
     if STYLE.get("icon"):
         return  # the small icon keeps the figure only: no sparkles, no aura
-    sparkles(anchors, gem_col, 3 + rank["gems"])
-    if rank["aura"] > 0:
+    if STYLE.get("boss"):
+        embers(anchors, 2 + rank["gems"] // 2)
+    else:
+        sparkles(anchors, gem_col, 3 + rank["gems"])
+    if rank["aura"] > 0 and not STYLE.get("boss"):  # a boss's smoke is its aura
         cx, cy, cz = anchors["center"]
         halo("aura", (cx, cy + 1.2, cz), 1.05 + 0.3 * rank["aura"], gem_col,
              strength=0.6 + 1.4 * rank["aura"], falloff=2.0)
@@ -1606,8 +1695,25 @@ def prop(kind, hand, p, side=1):
         L = {"axe": 1.0, "hammer": 0.95, "mace": 0.85, "gavel": 0.5}[kind]
         tube("handle", [up(-0.25), up(L)], [0.045, 0.045], wood)
         if kind == "axe":
-            tube("axe_head", bezier(up(L - 0.05, 0.05), up(L - 0.15, 0.42), up(L - 0.45, 0.3), 6),
-                 [0.08, 0.15, 0.19, 0.19, 0.15, 0.06], steel, flat=0.25)
+            # a flat bearded blade: narrow at the haft, flaring to a curved steel edge
+            k = 1.35
+            outline = [(0.0, 0.08), (0.16, 0.06), (0.3, 0.2)]
+            outline += [(0.3 + 0.13 * math.sin(math.pi * t / 6), 0.2 - 0.6 * t / 6) for t in range(1, 6)]
+            outline += [(0.3, -0.4), (0.16, -0.2), (0.0, -0.18)]
+            outline = [(dx * k, dz * k) for dx, dz in outline]
+            bm = bmesh.new()
+            vs = [bm.verts.new((x + dx * side, y - 0.1, z + L - 0.12 + dz)) for dx, dz in outline]
+            f = bm.faces.new(vs if side > 0 else list(reversed(vs)))
+            ext = bmesh.ops.extrude_face_region(bm, geom=[f])
+            bmesh.ops.translate(bm, vec=(0, 0.07, 0), verts=[g for g in ext["geom"] if isinstance(g, bmesh.types.BMVert)])
+            bmesh.ops.translate(bm, vec=(0, -0.035, 0), verts=bm.verts[:])
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+            finish(bm, "axe_head", toon("axe_iron", mix(p["metal"], (0.1, 0.1, 0.12, 1), 0.5), rim=p["accent"], glow=0.3),
+                   subsurf=1, smooth=False)
+            edge = [(x + (0.3 + 0.13 * math.sin(math.pi * t / 8) + 0.015) * 1.35 * side, y - 0.145,
+                     z + L - 0.12 + (0.2 - 0.6 * t / 8) * 1.35) for t in range(9)]
+            tube("axe_edge", edge, [0.02, 0.03, 0.035, 0.035, 0.035, 0.035, 0.035, 0.03, 0.02], steel, segs=8, subsurf=1)
+            tube("axe_cap", [up(L - 0.02), up(L + 0.1)], [0.06, 0.0], steel, subsurf=1)
         elif kind == "mace":
             ellipsoid("mace_head", up(L + 0.1), (0.17, 0.17, 0.17), metal)
             for k in range(6):
@@ -1615,9 +1721,17 @@ def prop(kind, hand, p, side=1):
                 c = Vector(up(L + 0.1))
                 d = Vector((math.cos(a), 0.3 * math.sin(a), math.sin(a)))
                 tube("mace_spike", [c + d * 0.15, c + d * 0.28], [0.05, 0.0], steel, subsurf=0)
+        elif kind == "hammer":
+            c = Vector(up(L + 0.05))
+            d = Vector((math.cos(math.radians(25)) * side, -math.sin(math.radians(25)), 0))
+            tube("hammer_head", [c - d * 0.28, c - d * 0.1, c + d * 0.1, c + d * 0.28], [0.15, 0.13, 0.13, 0.15],
+                 metal, segs=16, flat=1.0)
+            for e in (-1, 1):
+                tube("hammer_face", [c + d * e * 0.26, c + d * e * 0.33], [0.17, 0.17], steel, segs=16, subsurf=1)
+                tube("hammer_band", [c + d * e * 0.12, c + d * e * 0.16], [0.145, 0.145], steel, segs=16, subsurf=1)
+            tube("hammer_spike", [c + Vector((0, 0, 0.12)), c + Vector((0, 0, 0.34))], [0.06, 0.0], steel, subsurf=1)
         else:
-            w = 0.26 if kind == "hammer" else 0.18
-            box("hammer_head", up(L + 0.05), (w, 0.12, 0.12), metal if kind == "hammer" else wood, bevel=0.3)
+            box("hammer_head", up(L + 0.05), (0.18, 0.12, 0.12), wood, bevel=0.3)
     elif kind in ("spear", "trident"):
         tube("shaft", [up(-0.55), up(1.1)], [0.035, 0.035], wood)
         tips = (0,) if kind == "spear" else (-0.14, 0, 0.14)
@@ -1664,8 +1778,18 @@ def prop(kind, hand, p, side=1):
         tube("brush_handle", [up(-0.3), up(0.45)], [0.035, 0.03], wood)
         tube("brush_tip", [up(0.45), up(0.6), up(0.72)], [0.06, 0.06, 0.0], acc)
     elif kind == "quill":
-        tube("quill", bezier(up(-0.15), up(0.3, 0.08), up(0.75, 0.2), 6), [0.02, 0.09, 0.11, 0.1, 0.07, 0.0],
-             _m("feather", "#F4F0FF", p, glow=0.4), flat=0.3)
+        # a feather pen: curved vane with barb notches, a shaft and a metal nib with ink at the tip
+        vane = _m("feather", "#F4F0FF", p, glow=0.4)
+        tube("quill", bezier(up(0.05, 0.0), up(0.42, 0.1), up(0.85, 0.24), 7), [0.03, 0.1, 0.13, 0.13, 0.11, 0.07, 0.0],
+             vane, flat=0.25)
+        for k in range(3):
+            q = Vector(up(0.3 + 0.17 * k, 0.07 + 0.05 * k))
+            tube("quill_notch", [q + Vector((side * 0.06, -0.035, 0.02)), q + Vector((side * 0.13, -0.035, -0.04))],
+                 [0.012, 0.0], flat_mat("barb", hex_lin("#9AA0B8"), 1.0), segs=4, subsurf=0, outline=False)
+        tube("quill_shaft", bezier(up(-0.12), up(0.4, 0.09), up(0.9, 0.25), 6), [0.018] * 6,
+             _m("shaft", "#D8D0C0", p), segs=6, subsurf=1)
+        tube("quill_nib", [up(-0.1), up(-0.3, -0.02)], [0.035, 0.0], gold, segs=8, subsurf=1)
+        ellipsoid("quill_ink", up(-0.31, -0.02), (0.025, 0.025, 0.03), glow_mat("ink", p["accent"], 1.6), outline=False)
     elif kind == "teapot":
         ellipsoid("teapot", up(0.0), (0.22, 0.18, 0.17), toon("porcelain", p.get("second", hex_lin("#E8F0EA")),
                                                              rim=p["accent"]))
@@ -1699,16 +1823,40 @@ def prop(kind, hand, p, side=1):
         tube("ladle", [up(-0.1), up(0.7, 0.05)], [0.03, 0.03], steel)
         ellipsoid("ladle_bowl", up(-0.15), (0.13, 0.13, 0.08), steel)
     elif kind == "net":
-        for k in range(5):
-            a = math.radians(-60 + 30 * k)
-            tube("net_line", bezier(up(0.0), up(0.35, math.sin(a) * 0.25), up(-0.25, math.sin(a) * 0.55), 5),
-                 [0.015] * 5, _m("rope", "#C8B27A", p), segs=6, subsurf=0, outline=False)
-        tube("net_rim", bezier(up(-0.25, -0.5), up(-0.4, 0.0), up(-0.25, 0.5), 7), [0.025] * 7,
-             _m("rope", "#C8B27A", p), segs=6, subsurf=0)
+        # hangs from the fist and spreads as it falls: rope in both directions, weights on the hem
+        rope = _m("rope", "#D8C08A", p)
+
+        def at(u, v):  # u across (-1..1), v down (0..1): a wide sheet of net fanning out as it hangs
+            w = 0.1 + 0.42 * v
+            return Vector((x + side * (0.2 + u * w + 0.08 * v), y - 0.22 - 0.1 * (1 - u * u) * v,
+                           z + 0.75 - 0.72 * v + 0.06 * u * u * v))
+        # big open diamonds: rope running both diagonals, a heavy hem with weights
+        for k in range(-2, 3):
+            for sgn in (-1, 1):
+                pts = []
+                for t in range(13):
+                    v = t / 12
+                    u = sgn * (k / 1.6 + (v * 2 - 1) * 1.1)
+                    if -1 <= u <= 1:
+                        pts.append(at(u, v))
+                if len(pts) > 2:
+                    tube("net_line", pts, [0.02] * len(pts), rope, segs=6, subsurf=0, width=STYLE["outline_w"] * 0.55)
+        tube("net_hem", [at(u / 6 - 1, 1.0) for u in range(13)], [0.03] * 13, rope, segs=6, subsurf=0)
+        for u in (-1, -0.33, 0.33, 1):
+            ellipsoid("net_weight", tuple(at(u, 1.0) + Vector((0, 0, -0.05))), (0.05, 0.05, 0.05), steel, subsurf=1)
     elif kind == "round_shield":
-        lathe("rshield", [(0.0, -0.06), (0.36, -0.04), (0.38, 0.0), (0.0, 0.06)], metal, center=(x, y - 0.05, z + 0.1),
-              rot=(90, 0, 0))
-        gem("rshield_gem", (x, y - 0.14, z + 0.1), 0.07, p["accent"], rot=(90, 0, 0))
+        c = (x, y - 0.05, z + 0.1)
+        face_m = toon("rshield", p.get("second", mix(p["body"], p["accent"], 0.25)), rim=p["accent"], glow=0.3)
+        lathe("rshield", [(0.0, -0.05), (0.36, -0.03), (0.38, 0.0), (0.0, 0.05)], face_m, center=c, rot=(90, 0, 0))
+        ring("rshield_rim", (x, y - 0.1, z + 0.1), 0.37, 0.045, metal)
+        emb = toon("emblem", p["accent"], rim=(1, 1, 1, 1), glow=0.5)
+        for a in (0, 90):  # a cross of bands from the boss to the rim
+            ra = math.radians(a)
+            d = Vector((math.cos(ra), 0, math.sin(ra))) * 0.3
+            tube("rshield_band", [Vector((x, y - 0.11, z + 0.1)) - d, Vector((x, y - 0.11, z + 0.1)) + d],
+                 [0.035, 0.035], emb, segs=8, subsurf=1, flat=0.5)
+        ellipsoid("rshield_boss", (x, y - 0.14, z + 0.1), (0.11, 0.07, 0.11), metal, subsurf=1)
+        gem("rshield_gem", (x, y - 0.2, z + 0.1), 0.05, p["accent"], rot=(90, 0, 0))
     elif kind == "chain":
         for k in range(6):
             q = (x + side * 0.05 * k, y, z - 0.12 * k)
@@ -1900,6 +2048,16 @@ def wings(kind, back, p):
                 tube("wing_finger", [(x + s * 0.85, y + 0.08, z + 0.5), tip], [0.03, 0.0], bone, subsurf=0)
                 ellipsoid("wing_web", ((x + s * (0.55 + fx) / 2), y + 0.14, z + 0.2 + fz / 3),
                           (0.24, 0.025, 0.3), mem, rot=(0, s * (30 + 15 * k), 0))
+    elif kind == "raised":
+        # feathered wings lifted up and out on both sides, like a sphinx's
+        fm = toon("feathers", p.get("second", p["body"]), rim=p["accent"], glow=0.5)
+        for s in (-1, 1):
+            for k in range(5):
+                a = math.radians(28 + 11 * k)  # out to the side and up, clear of the head
+                L = 1.2 - 0.09 * k
+                tube("feather", bezier((x + s * 0.3, y + 0.05, z + 0.1), (x + s * (0.45 + math.cos(a) * L * 0.45), y + 0.08, z + 0.2 + math.sin(a) * L * 0.5),
+                                       (x + s * (0.4 + math.cos(a) * L), y + 0.1, z + 0.15 + math.sin(a) * L), 5),
+                     [0.08, 0.12, 0.12, 0.08, 0.0], fm, flat=0.35)
     elif kind in ("feather", "angel", "fire"):
         col = {"feather": p.get("second", p["body"]), "angel": hex_lin("#F4F2FF"),
                "fire": p["accent"]}[kind]
@@ -1954,9 +2112,33 @@ def back_piece(kind, back, center, p):
         tube("bedroll", [(x - 0.38, y + 0.18, z + 0.25), (x + 0.38, y + 0.18, z + 0.25)], [0.11, 0.11],
              toon("bedroll", p.get("second", p["accent"]), rim=p["accent"]))
     elif kind == "flag":
-        tube("flag_pole", [(x + 0.25, y + 0.15, z - 0.2), (x + 0.25, y + 0.15, z + 1.0)], [0.03, 0.03], _m("wood", _WOOD, p))
-        box("flag", (x + 0.5, y + 0.15, z + 0.8), (0.25, 0.02, 0.18), toon("flag", p.get("second", p["accent"]),
-                                                                          rim=p["accent"]), bevel=0.3)
+        px, py = x + 0.25, y + 0.15
+        tube("flag_pole", [(px, py, z - 0.2), (px, py, z + 1.05)], [0.03, 0.03], _m("wood", _WOOD, p))
+        ellipsoid("flag_finial", (px, py, z + 1.1), (0.05, 0.05, 0.06), _m("gold_p", _GOLD, p, glow=0.5), subsurf=1)
+        cloth = toon("flag", p.get("flag", p["accent"]), rim=p["accent"], glow=0.35)
+        trim = toon("flag_trim", p["metal"], rim=(1, 1, 1, 1), glow=0.4)
+        # the cloth: a wavy strip from the pole, cut in a swallowtail
+        bm = bmesh.new()
+        cols = 7
+        top, bot = [], []
+        for i in range(cols + 1):
+            t = i / cols
+            wx = px + 0.68 * t
+            wy = py - 0.06 * math.sin(t * math.pi * 1.6)
+            sag = 0.05 * t
+            top.append(bm.verts.new((wx, wy, z + 1.0 - sag)))
+            notch = 0.1 if i == cols else 0.0
+            bot.append(bm.verts.new((wx - notch, wy, z + 0.55 - sag + (0.12 if i == cols else 0))))
+        for i in range(cols):
+            bm.faces.new((top[i], top[i + 1], bot[i + 1], bot[i]))
+        hem = [tuple(v.co + Vector((0, -0.03, 0))) for v in bot[:-1]]
+        mid = (top[3].co + bot[3].co) / 2 + Vector((0, -0.05, 0))
+        bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.03)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        finish(bm, "flag", cloth, subsurf=1)
+        tube("flag_trim", hem, [0.025] * cols, trim, segs=6, subsurf=0)
+        ellipsoid("flag_emblem", tuple(mid), (0.09, 0.02, 0.09), trim, subsurf=1)
+        gem("flag_gem", tuple(mid + Vector((0, -0.03, 0))), 0.045, p["accent"], rot=(90, 0, 0))
     elif kind == "tank":
         for s in (-1, 1):
             tube("tank", [(x + s * 0.18, y + 0.2, z - 0.4), (x + s * 0.18, y + 0.2, z + 0.25)], [0.15, 0.15],
@@ -1967,16 +2149,27 @@ def back_piece(kind, back, center, p):
         raise ValueError(f"unknown back {kind}")
 
 
-def orbit(kind, center, p, n=5):
-    """Small things floating around the Echo (not counted when framing)."""
+def orbit(kind, center, p, n=5, spread=1.0):
+    """Small things floating around the Echo; spread pushes them further out from the body."""
     cx, cy, cz = center
     slots = [(-0.92, 0.75), (0.95, 0.55), (-1.0, -0.1), (1.0, -0.25), (-0.78, -0.62), (0.82, -0.7)]
+    slots = [(dx * spread, dz * spread) for dx, dz in slots]
     made = []
     for k, (dx, dz) in enumerate(slots[:n]):
         c = Vector((cx + dx, -0.65, cz + dz))
         rot = (10 * k, 25 * k - 40, 15 * k)
         if kind == "pages":
-            box("page", c, (0.12, 0.01, 0.15), _m("paper", "#F2E6C8", p), bevel=0.2, rot=rot)
+            # a parchment leaf with lines of ink and a coloured initial
+            R = _euler(rot)
+            box("page", c, (0.12, 0.01, 0.15), _m("paper", "#E8D2A0", p), bevel=0.2, rot=rot)
+            ink = flat_mat("ink", hex_lin("#3A2A1E"), 1.0)
+            for j in range(4):
+                w = 0.08 if j else 0.05
+                a = c + R @ Vector((-0.02 + (0.03 if j == 0 else 0), -0.015, 0.08 - 0.05 * j))
+                tube("page_ink", [a - R @ Vector((w, 0, 0)), a + R @ Vector((w, 0, 0))], [0.008, 0.008], ink, segs=4,
+                     subsurf=0, outline=False)
+            box("page_initial", tuple(c + R @ Vector((-0.07, -0.015, 0.08))), (0.025, 0.004, 0.025),
+                glow_mat("initial", p["accent"], 1.5), bevel=0.3, rot=rot, outline=False)
         elif kind == "bones":
             bm = _m("bone", "#E8E0C8", p)
             d = Vector((0.12, 0, 0.06))
@@ -2009,8 +2202,19 @@ def orbit(kind, center, p, n=5):
                       width=STYLE["outline_w"] * 0.5)
             halo("bubble_glow", tuple(c + Vector((0, -0.05, 0))), 0.18, col, strength=1.2)
         elif kind == "runes":
-            box("rune", c, (0.08, 0.01, 0.1), glow_mat("rune", p["accent"], 2.0), bevel=0.3, rot=(0, 15 * k, 0),
-                width=STYLE["outline_w"] * 0.5)
+            # a dark stone tablet with a glowing glyph cut into it
+            rot = (0, 0, 12 * k - 20)
+            R = _euler(rot)
+            box("rune", c, (0.1, 0.03, 0.13), toon("rune_stone", mix(p["body"], (0.05, 0.05, 0.07, 1), 0.5),
+                                                    rim=p["accent"], glow=0.2), bevel=0.35, rot=rot)
+            gm = glow_mat("rune", p["accent"], 2.2)
+            glyphs = [[(-0.04, 0.07), (0.0, -0.07), (0.04, 0.07)], [(0.0, 0.08), (0.0, -0.08), (0.05, -0.03)],
+                      [(-0.04, -0.07), (-0.04, 0.07), (0.04, 0.0), (-0.04, 0.0)], [(-0.05, 0.05), (0.05, -0.05)],
+                      [(0.04, 0.07), (-0.04, 0.0), (0.04, -0.07)], [(-0.04, 0.06), (0.04, 0.06), (0.0, -0.07)]]
+            g = glyphs[k % len(glyphs)]
+            pts = [c + R @ Vector((gx, -0.035, gz)) for gx, gz in g]
+            tube("rune_glyph", pts, [0.014] * len(pts), gm, segs=6, subsurf=0, outline=False)
+            halo("rune_glow", tuple(c + Vector((0, -0.06, 0))), 0.22, p["accent"], strength=0.9)
         elif kind == "moons":
             arc = [(c.x + math.cos(a) * 0.1, c.y, c.z + math.sin(a) * 0.1)
                    for a in (math.radians(60 + 240 * t / 8) for t in range(9))]
@@ -2031,9 +2235,17 @@ def orbit(kind, center, p, n=5):
             tube("heart_tip", [c + Vector((0, 0, 0.02)), c + Vector((0, 0, -0.08))], [0.07, 0.0], hm, outline=False,
                  subsurf=1)
         elif kind == "chains":
-            for t in range(3):
-                ellipsoid("link", (c.x + 0.07 * t, c.y, c.z - 0.06 * t), (0.05, 0.02, 0.07) if t % 2 else (0.02, 0.05, 0.07),
-                          _m("steel", _STEEL, p), subsurf=1)
+            # a short broken chain of interlocking oval links
+            sm = _m("steel", _STEEL, p, glow=0.5)
+            d = Vector((0.45, 0, -0.9)).normalized()  # the chain hangs down-slant
+            n = Vector((-d.z, 0, d.x))
+            for t in range(5):
+                lc = c + Vector((0, 0, 0.2)) + d * (0.11 * t)
+                # links alternate: one seen flat (an oval), the next edge-on (a bar), overlapping
+                side = n if t % 2 == 0 else Vector((0, 1, 0))
+                pts = [lc + d * (math.cos(a) * 0.085) + side * (math.sin(a) * 0.045)
+                       for a in (2 * math.pi * k / 16 for k in range(17))]
+                tube("link", pts, [0.02] * 17, sm, segs=8, cap=False, subsurf=1, width=STYLE["outline_w"] * 0.6)
         elif kind == "drops":
             dm = glow_mat("drop", hex_lin("#9FE3FF"), 1.4)
             ellipsoid("drop", c, (0.05, 0.05, 0.06), dm, width=STYLE["outline_w"] * 0.5)
@@ -2057,17 +2269,22 @@ def accessories(base, anchors, p, parts):
     hr, hl = HANDS.get(base, (anchors.get("hand_r"), anchors.get("hand_l")))
     hr = anchors.get("hand_r", hr)
     hl = anchors.get("hand_l", hl)
-    if parts.get("hold"):
-        prop(parts["hold"], hr, p, 1)
-    if parts.get("hold_l"):
-        prop(parts["hold_l"], hl, p, -1)
+    if parts.get("reach"):  # hold the props further out and forward, so the body does not hide them
+        k = parts["reach"]
+        hr, hl = [(h[0] * k, h[1] - 0.25 * (k - 1), h[2]) if h else h for h in (hr, hl)]
+    for key, hand, side in (("hold", hr, 1), ("hold_l", hl, -1)):
+        if parts.get(key):
+            held = set(col.objects)
+            prop(parts[key], hand, p, side)
+            for ob in set(col.objects) - held:
+                ob["held"] = key  # the render check measures how much of it shows
     back = anchors.get("back", (0, 0.4, anchors["center"][2] + 0.25))
     if parts.get("wings"):
         wings(parts["wings"], back, p)
     if parts.get("back"):
         back_piece(parts["back"], back, anchors["center"], p)
     if parts.get("orbit") and not STYLE.get("icon"):
-        orbit(parts["orbit"], anchors["center"], p, parts.get("orbit_n", 4))
+        orbit(parts["orbit"], anchors["center"], p, parts.get("orbit_n", 4), parts.get("orbit_r", 1.0))
     if parts.get("tail") and base != "beast":
         tm = toon("tail", p.get("second", p["body"]), rim=p["accent"])
         _tail(parts["tail"], (back[0], back[1] + 0.1, anchors["center"][2] - 0.35), tm, tm, tm)
@@ -2095,15 +2312,31 @@ def accessories(base, anchors, p, parts):
     if parts.get("beard"):
         hc = anchors.get("head_c", (top[0], top[1], top[2] - r))
         beard(hc, r, p)
+    if parts.get("scarf"):
+        hx, hy, hz = anchors.get("head_c", (top[0], top[1], top[2] - r))
+        sm = toon("scarf", p.get("scarf", p["accent"]), rim=p["accent"], glow=0.3)
+        ring("scarf", (hx, hy, hz - r * 0.85), r * 0.62, 0.09, sm, axis="Z", squash=0.85, segs=18)
+        tube("scarf_tail", bezier((hx + r * 0.3, hy - r * 0.45, hz - r * 0.9), (hx + r * 0.6, hy - r * 0.3, hz - r * 1.2),
+                                  (hx + r * 0.75, hy - r * 0.1, hz - r * 1.55), 5), [0.08, 0.075, 0.07, 0.065, 0.05], sm,
+             flat=0.4)
     if parts.get("blindfold"):
-        hc = anchors.get("head_c", (top[0], top[1], top[2] - r))
-        x, y, z = hc
-        box("blindfold", (x, y - r * 1.16, z + 0.0), (r * 0.78, 0.04, 0.075),
-            toon("cloth", p.get("second", p["accent"]), rim=p["accent"]), bevel=0.6, subsurf=1)
-        for sgn in (-1, 1):
-            tube("blindfold_tail", bezier((x + sgn * r * 0.7, y - r * 1.0, z), (x + sgn * r * 1.0, y - r * 0.7, z - 0.1),
-                                          (x + sgn * r * 1.05, y - r * 0.6, z - 0.35), 4), [0.05, 0.045, 0.035, 0.02],
-                 toon("cloth", p.get("second", p["accent"]), rim=p["accent"]), flat=0.4)
+        x, y, z = anchors.get("head_c", (top[0], top[1], top[2] - r))
+        cloth = toon("cloth", p.get("second", p["accent"]), rim=p["accent"], glow=0.3)
+        ez = z + r * 0.02
+        band = [(x + math.sin(a) * r * 1.06, y - math.cos(a) * r * 1.1, ez + 0.03 * math.cos(a)) for a in
+                (math.radians(-100 + 200 * k / 16) for k in range(17))]
+        tube("blindfold", band, [0.085] * 17, cloth, segs=12, flat=0.45, cap=False)
+        ink = glow_mat("seer_eye", p["accent"], 1.8)
+        eye = [(x + math.sin(a) * 0.13, y - r * 1.2, ez + math.cos(a) * 0.05) for a in
+               (2 * math.pi * k / 16 for k in range(17))]
+        tube("seer_eye", eye, [0.014] * 17, ink, segs=6, subsurf=0, cap=False, outline=False)
+        ellipsoid("seer_pupil", (x, y - r * 1.2, ez), (0.035, 0.01, 0.035), ink, outline=False, subsurf=1)
+        kx = x + r * 1.0
+        ellipsoid("blindfold_knot", (kx, y + r * 0.2, ez), (0.08, 0.07, 0.07), cloth)
+        for dz, dx in ((-0.05, 0.12), (0.03, 0.2)):
+            tube("blindfold_tail", bezier((kx, y + r * 0.25, ez), (kx + dx, y + r * 0.35, ez - 0.1 + dz),
+                                          (kx + dx * 1.3, y + r * 0.4, ez - 0.35 + dz), 4), [0.05, 0.045, 0.035, 0.02],
+                 cloth, flat=0.4)
     for ob in set(col.objects) - before:
         ob["head"] = True
 
@@ -2120,9 +2353,19 @@ def proportions(anchors, shape):
     new_hc = Vector((hc.x * w, hc.y * w, neck * h + (hc.z - neck) * hs))
     B = Matrix.Diagonal((w, w, h, 1.0))
     H = Matrix.Translation(new_hc) @ Matrix.Scale(hs, 4) @ Matrix.Translation(-hc)
-    for ob in bpy.data.collections[SPRITE].objects:
+    def heady(ob):
         zmin = min((ob.matrix_world @ Vector(c)).z for c in ob.bound_box)
-        is_head = (ob.location.z > neck) if ob.get("halo") else (zmin > neck - 0.02)
+        return (ob.location.z > neck) if ob.get("halo") else (zmin > neck - 0.02)
+
+    obs = list(bpy.data.collections[SPRITE].objects)
+    face_ob = next((o for o in obs if o.name.split(".")[0] == "face"), None)
+    face_head = heady(face_ob) if face_ob else None
+    for ob in obs:
+        # eyes and brows ride with the face, wherever the face sits
+        if face_ob is not None and ob.name.split(".")[0] in ("eye", "eye_glow", "eye_small", "brow", "hood_lip"):
+            is_head = face_head
+        else:
+            is_head = heady(ob)
         M = H if is_head else B
         if ob.get("halo"):
             ob.location = M @ ob.location
@@ -2144,11 +2387,17 @@ def proportions(anchors, shape):
 
 
 def build(echo, rank, bases):
-    p = {k: hex_lin(v) for k, v in echo["palette"].items()}
+    p = {k: (hex_lin(v) if isinstance(v, str) else v) for k, v in echo["palette"].items()}
+    if STYLE.get("boss"):
+        p["accent"] = STYLE["boss_acc"]
     STYLE["fill"] = echo.get("light", {}).get("fill", 0.0)
-    base = bases[echo["class"]]["builder"]
+    # "base" lets the name win over the class: a fox assassin is built as a beast
+    base = echo.get("base") or bases[echo["class"]]["builder"]
     parts = echo.get("parts", {})
     anchors = BASES[base](p, parts)
+    if "yaw" in parts:  # turn less (or more) than the base does, e.g. to show both wings
+        anchors["yaw"] = parts["yaw"]
+        anchors["head_yaw"] = min(anchors.get("head_yaw", parts["yaw"]), parts["yaw"])
     accessories(base, anchors, p, parts)
     if echo.get("shape"):
         proportions(anchors, echo["shape"])
@@ -2174,3 +2423,126 @@ def build(echo, rank, bases):
             elif isinstance(v, tuple) and len(v) == 3:
                 anchors[k] = tuple(R @ Vector(v))
     rank_parts(anchors, rank, p)
+    STYLE["_anchors"] = anchors
+
+
+# ---------------------------------------------------------------- bosses
+#
+# A boss is the hostile form of the Echo it turns into (bosses.json shadowId):
+# same base and parts, but darker and heavier, glaring red eyes, a jagged dark
+# corona behind it, embers instead of sparkles and a dark red aura. Boss rank
+# (A, S) adds spikes to the corona, a jagged crown and a stronger aura.
+
+BOSS_EYE = "#FF3A1E"
+BOSS_HEAT = "#FF2A3A"
+
+
+def _bounds():
+    xs, zs = [], []
+    for ob in bpy.data.collections[SPRITE].objects:
+        if ob.get("halo") or ob.type != "MESH":
+            continue
+        for c in ob.bound_box:
+            w = ob.matrix_world @ Vector(c)
+            xs.append(w.x)
+            zs.append(w.z)
+    return min(xs), max(xs), min(zs), max(zs)
+
+
+def menace_aura(n, length, color, seed, canvas):
+    """Dark red smoke behind the figure with irregular dark thorns breaking out of it.
+    n thorns of up to `length` (share of the figure's half size); both grow with rank.
+    canvas = (x, z, half, dzdy): the framed canvas in world units on the y = 0 plane, and how its
+    centre shifts in z per unit of depth, so nothing is cut off."""
+    import random
+    rnd = random.Random(seed)
+    x0, x1, z0, z1 = _bounds()
+    cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+    rx, rz = (x1 - x0) / 2, (z1 - z0) / 2
+    R = max(rx, rz)
+    kx, kz0, half, dzdy = canvas
+    H = half * 0.92
+
+    def room(px, pz, a_cos, a_sin, y=1.2):
+        kz = kz0 + dzdy * y
+        """Distance from (px, pz) along the direction to the canvas margin."""
+        tx = ((kx + H) - px) / a_cos if a_cos > 1e-3 else ((kx - H) - px) / a_cos if a_cos < -1e-3 else 1e9
+        tz = ((kz + H) - pz) / a_sin if a_sin > 1e-3 else ((kz - H) - pz) / a_sin if a_sin < -1e-3 else 1e9
+        return min(tx, tz)
+    if not STYLE.get("icon"):
+        # smoke: a lumpy ring of soft puffs around a dark core, darker inside, redder out
+        def fit(px, pz, size, falloff, y=1.65):  # shrink a puff until its visible glow stays on the canvas
+            kz = kz0 + dzdy * y
+            reach = 1 - 0.02 ** (1 / falloff)  # puffs overlap and their alpha adds up: stay well clear
+            gap = min(kx + H - px, px - (kx - H), kz + H - pz, pz - (kz - H))
+            return max(0.05, min(size, gap / reach))
+        halo("smoke_core", (cx, 1.7, cz), fit(cx, cz, R * 1.1, 1.3), hex_lin("#5A0814"), strength=2.0, falloff=1.3)
+        for k in range(11):
+            a = 2 * math.pi * (k + rnd.uniform(-0.3, 0.3)) / 11
+            d = rnd.uniform(0.6, 0.85)
+            px, pz = cx + math.cos(a) * rx * d, cz + math.sin(a) * rz * d
+            halo("smoke", (px, 1.6 + 0.01 * k, pz), fit(px, pz, R * rnd.uniform(0.4, 0.58), 1.5),
+                 hex_lin(rnd.choice(("#A0142A", "#7A0E1E", "#C01E30"))), strength=rnd.uniform(1.4, 2.0), falloff=1.5)
+    mat = toon("thorn", (0.012, 0.006, 0.01, 1.0), rim=hex_lin(BOSS_HEAT), rim_strength=1.6, glow=0.0, noise=0.2,
+               lit=0.12, top=0.15, gloss=0.5)
+    # thorns fan over the top and sides, never straight down, at uneven angles and lengths
+    span = 250.0
+    for k in range(n):
+        a = math.radians(90 - span / 2 + span * (k + 0.5) / n + rnd.uniform(-0.35, 0.35) * span / n)
+        c, sn = math.cos(a), math.sin(a)
+        start = 0.75 / math.hypot(c / rx, sn / rz)  # just inside the silhouette's ellipse
+        reach = room(cx + c * start, cz + sn * start, c, sn) - R * 0.06  # room for the tip's width
+        ln = min(R * length * rnd.uniform(0.6, 1.0), reach)
+        if ln < R * 0.12:
+            continue
+        bend = rnd.uniform(-0.25, 0.25)
+        p0 = Vector((cx + c * start, 1.2, cz + sn * start))
+        tip = Vector((cx + c * (start + ln), 1.2, cz + sn * (start + ln)))
+        mid = (p0 + tip) / 2 + Vector((-sn, 0, c)) * ln * bend
+        w = R * rnd.uniform(0.09, 0.13)
+        ob = tube("thorn", bezier(p0, mid, tip, 6), [w, w * 0.8, w * 0.55, w * 0.32, w * 0.14, 0.0], mat, segs=10,
+                  flat=0.6, subsurf=1)
+        ob["frame"] = False
+
+
+def dark_crown(top, color, heat):
+    x, y, z = top
+    mat = toon("dark_crown", color, rim=heat, rim_strength=1.2, glow=0.3)
+    cr = 0.34
+    ring = [(x + math.sin(a) * cr, y - math.cos(a) * cr * 0.55, z + 0.08) for a in (2 * math.pi * k / 24 for k in range(25))]
+    tube("crown_band", ring, [0.055] * 25, mat, segs=10, cap=False)
+    for k in range(7):
+        a = math.radians(-75 + k * 25)
+        bx, by = x + math.sin(a) * cr, y - math.cos(a) * cr * 0.55
+        h = 0.42 - abs(k - 3) * 0.07
+        tube("crown_spike", [(bx, by, z + 0.08), (bx + math.sin(a) * 0.08, by, z + 0.08 + h)], [0.07, 0.0], mat,
+             subsurf=1)
+
+
+def build_boss(echo, brank, bases):
+    """Build the Echo it comes from, in its hostile form."""
+    pal = dict(echo["palette"])
+    p_heat = hex_lin(BOSS_HEAT)
+    e = dict(echo)
+    # darker, heavier body; rim and gems run hot
+    for k in ("body", "second", "metal", "pattern"):
+        if k in pal:
+            pal[k] = mix(hex_lin(pal[k]), (0.0, 0.0, 0.0, 1.0), brank["dark"])
+    acc = mix(hex_lin(pal["accent"]), p_heat, 0.55)
+    e["palette"] = {k: v for k, v in pal.items()}
+    shape = dict(echo.get("shape", {}))
+    for k, v in brank["shape"].items():
+        shape[k] = shape.get(k, 1.0) * v
+    e["shape"] = shape
+    STYLE["boss"] = True
+    STYLE["boss_eye"] = hex_lin(BOSS_EYE)
+    STYLE["boss_acc"] = acc
+    try:
+        build(e, brank, bases)
+    finally:
+        STYLE["boss"] = False
+    anchors = STYLE.pop("_anchors")
+    dark = mix(hex_lin(echo["palette"]["body"]), (0.0, 0.0, 0.0, 1.0), 0.85)
+    if brank.get("dark_crown"):
+        dark_crown(anchors["head_top"], dark, acc)
+    STYLE["_menace"] = (brank["thorns"], brank["thorn_len"], dark, echo["id"])  # added once framed

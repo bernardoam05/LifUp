@@ -1,0 +1,147 @@
+{
+  "_doc": "One entry per boss in app/src/main/assets/content/bosses.json. A boss is built from the Echo it turns into (from = its shadowId, a spec in echoes.json) in its hostile form; palette/parts here override that Echo's. Boss rank drives the escalation.",
+  "ranks": {
+    "A": {
+      "armor": 3,
+      "gems": 3,
+      "aura": 0.6,
+      "crown": false,
+      "dark_crown": false,
+      "dark": 0.35,
+      "shape": {
+        "width": 1.1,
+        "head": 0.9
+      },
+      "thorns": 6,
+      "thorn_len": 0.42
+    },
+    "S": {
+      "armor": 4,
+      "gems": 5,
+      "aura": 1.0,
+      "crown": false,
+      "dark_crown": true,
+      "dark": 0.45,
+      "shape": {
+        "width": 1.15,
+        "height": 1.05,
+        "head": 0.88
+      },
+      "thorns": 10,
+      "thorn_len": 0.6
+    }
+  },
+  "bosses": [
+    {
+      "id": "boss_goblin_warlord",
+      "from": "quest_boss_goblin_warlord"
+    },
+    {
+      "id": "boss_cave_spider_matriarch",
+      "from": "quest_boss_cave_spider_matriarch"
+    },
+    {
+      "id": "boss_ant_worker_prime",
+      "from": "quest_boss_ant_worker_prime"
+    },
+    {
+      "id": "boss_stone_golem_shard",
+      "from": "quest_boss_stone_golem_shard"
+    },
+    {
+      "id": "boss_stringsinger",
+      "from": "quest_boss_stringsinger"
+    },
+    {
+      "id": "boss_polyglot_trial",
+      "from": "quest_boss_polyglot_trial"
+    },
+    {
+      "id": "boss_culinary_ritual",
+      "from": "quest_boss_culinary_ritual"
+    },
+    {
+      "id": "boss_memory_labyrinth",
+      "from": "quest_boss_memory_labyrinth"
+    },
+    {
+      "id": "boss_new_frontier",
+      "from": "quest_boss_new_frontier"
+    },
+    {
+      "id": "boss_artisan_trial",
+      "from": "quest_boss_artisan_trial"
+    },
+    {
+      "id": "boss_wind_walker",
+      "from": "quest_boss_wind_walker"
+    },
+    {
+      "id": "boss_tarantula",
+      "from": "quest_boss_tarantula"
+    },
+    {
+      "id": "boss_cold_philosopher",
+      "from": "quest_boss_cold_philosopher"
+    },
+    {
+      "id": "boss_digital_craftsman",
+      "from": "quest_boss_digital_craftsman"
+    },
+    {
+      "id": "boss_stoic_challenge",
+      "from": "quest_boss_stoic_challenge"
+    },
+    {
+      "id": "boss_titan_ape",
+      "from": "quest_boss_titan_ape"
+    },
+    {
+      "id": "boss_astral_drake",
+      "from": "quest_boss_astral_drake"
+    },
+    {
+      "id": "boss_storm_bringer",
+      "from": "quest_boss_storm_bringer"
+    },
+    {
+      "id": "boss_chrono_master",
+      "from": "quest_boss_chrono_master"
+    },
+    {
+      "id": "boss_star_breaker",
+      "from": "quest_boss_star_breaker"
+    },
+    {
+      "id": "boss_blood_knight",
+      "from": "quest_boss_blood_knight"
+    },
+    {
+      "id": "boss_lich_king",
+      "from": "quest_boss_lich_king"
+    },
+    {
+      "id": "season_halloween",
+      "from": "soul_reaper"
+    },
+    {
+      "id": "season_yule",
+      "from": "god_seraphim"
+    },
+    {
+      "id": "season_newyear",
+      "from": "auto_titan",
+      "parts": {
+        "reach": 1.3
+      }
+    },
+    {
+      "id": "season_spring",
+      "from": "easter_hare_shadow"
+    },
+    {
+      "id": "season_summer",
+      "from": "shadow_dragon"
+    }
+  ]
+}

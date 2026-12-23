@@ -590,7 +590,8 @@
       "parts": {
         "eyes": "closed",
         "hold": "scroll",
-        "hat": "laurel"
+        "hat": "laurel",
+        "reach": 1.3
       },
       "shape": {
         "height": 0.9,
@@ -611,7 +612,8 @@
         "hat": "witch",
         "hold": "staff_crook",
         "orbit": "pages",
-        "beard": true
+        "beard": true,
+        "reach": 1.3
       },
       "shape": {
         "height": 1.12,
@@ -624,13 +626,13 @@
       "class": "MAGE",
       "palette": {
         "body": "#3A4A6A",
-        "accent": "#FFFFFF",
+        "accent": "#9FD8FF",
         "metal": "#C9D4F2",
         "second": "#C8324A"
       },
       "parts": {
         "blindfold": true,
-        "eyes": "three",
+        "eyes": "round",
         "hold": "staff_crystal"
       },
       "shape": {
@@ -750,16 +752,22 @@
         "second": "#3A6AB8"
       },
       "parts": {
+        "body": "quadruped",
+        "ears": "none",
+        "mane": true,
+        "tail": "thin",
+        "wings": "raised",
         "hat": "turban",
-        "ears": "pointed",
-        "hold": "scroll",
-        "orbit": "runes"
+        "orbit": "runes",
+        "orbit_r": 1.15,
+        "yaw": 8
       },
       "shape": {
         "height": 0.95,
         "width": 1.15,
         "head": 1.1
-      }
+      },
+      "base": "beast"
     },
     {
       "id": "quest_boss_memory_labyrinth",
@@ -771,16 +779,16 @@
         "second": "#6A5AA0"
       },
       "parts": {
-        "ears": "tufts",
-        "hold": "book",
-        "orbit": "pages",
-        "eyes": "round"
+        "body": "owl",
+        "eyes": "round",
+        "orbit": "pages"
       },
       "shape": {
         "height": 0.85,
         "width": 1.2,
         "head": 1.22
-      }
+      },
+      "base": "beast"
     },
     {
       "id": "quest_boss_cold_philosopher",
@@ -796,7 +804,8 @@
         "ears": "round",
         "beard": true,
         "hold": "scroll",
-        "orbit": "snow"
+        "orbit": "snow",
+        "reach": 1.3
       },
       "shape": {
         "height": 1.1,
@@ -838,7 +847,8 @@
         "hat": "wide",
         "beard": true,
         "hold": "staff_moon",
-        "orbit": "cards"
+        "orbit": "cards",
+        "reach": 1.3
       },
       "shape": {
         "height": 1.15,
@@ -851,7 +861,7 @@
       "class": "MAGE",
       "palette": {
         "body": "#5A1E3A",
-        "accent": "#FFD8F0",
+        "accent": "#FF8AD0",
         "metal": "#F2D07A",
         "second": "#C8324A"
       },
@@ -1085,7 +1095,8 @@
       },
       "parts": {
         "hold": "sword",
-        "hold_l": "round_shield"
+        "hold_l": "round_shield",
+        "reach": 1.3
       },
       "shape": {
         "height": 0.85,
@@ -1140,7 +1151,8 @@
         "body": "#3A5A8A",
         "accent": "#8FE8FF",
         "metal": "#C9D4F2",
-        "second": "#E8E0D0"
+        "second": "#E8E0D0",
+        "flag": "#2E5AA8"
       },
       "parts": {
         "hold": "sword",
@@ -1325,7 +1337,8 @@
       "parts": {
         "hold": "sword",
         "hold_l": "round_shield",
-        "orbit": "hearts"
+        "orbit": "hearts",
+        "reach": 1.3
       },
       "shape": {
         "height": 0.92,
@@ -1398,7 +1411,8 @@
       "parts": {
         "form": "golem",
         "hold": "coin_bag",
-        "eyes": "round"
+        "eyes": "round",
+        "reach": 1.3
       }
     },
     {
@@ -1580,11 +1594,18 @@
         "body": "#B8301A",
         "accent": "#FFC23A",
         "metal": "#E8C070",
-        "second": "#FF6A2A"
+        "second": "#FF6A2A",
+        "pattern": "#FFB03A"
       },
       "parts": {
-        "element": "fire"
-      }
+        "body": "quadruped",
+        "legs": "short",
+        "ears": "none",
+        "tail": "flame",
+        "skin": "spots",
+        "orbit": "embers"
+      },
+      "base": "beast"
     },
     {
       "id": "quest_boss_astral_drake",
@@ -1594,13 +1615,19 @@
         "accent": "#B8A0FF",
         "metal": "#E8E0F0",
         "second": "#4A3AA8",
-        "horn": "#E8E0F0"
+        "horn": "#E8E0F0",
+        "pattern": "#E8E0FF"
       },
       "parts": {
-        "element": "star",
+        "body": "quadruped",
+        "ears": "none",
+        "horns": "swept",
         "wings": "dragon",
-        "horns": "swept"
-      }
+        "tail": "spiked",
+        "skin": "stars",
+        "orbit": "stars"
+      },
+      "base": "beast"
     },
     {
       "id": "quest_boss_storm_bringer",
@@ -1736,12 +1763,12 @@
       "class": "ANCIENT",
       "palette": {
         "body": "#2A2A2A",
-        "accent": "#FFFFFF",
+        "accent": "#FFD27A",
         "metal": "#E8C070"
       },
       "parts": {
         "form": "orb",
-        "eyes": "three",
+        "eyes": "round",
         "orbit": "stars",
         "orbit_n": 6
       }
@@ -1954,11 +1981,13 @@
         "second": "#F2F8FF"
       },
       "parts": {
-        "weapon": "daggers",
+        "body": "quadruped",
         "ears": "pointed",
         "tail": "bushy",
-        "orbit": "snow"
-      }
+        "orbit": "snow",
+        "scarf": true
+      },
+      "base": "beast"
     },
     {
       "id": "royal_assassin",
@@ -2070,12 +2099,12 @@
         "second": "#F2E0C0"
       },
       "parts": {
-        "staff": "none",
-        "wings": "feather",
+        "body": "quadruped",
         "ears": "tufts",
-        "back": "flag",
-        "hat_base": false
-      }
+        "wings": "feather",
+        "tail": "thin"
+      },
+      "base": "beast"
     },
     {
       "id": "quest_boss_star_breaker",
