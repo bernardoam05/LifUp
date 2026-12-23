@@ -123,6 +123,7 @@ fun EchoEmblem(def: ShadowDef, known: Boolean, size: Dp, modifier: Modifier = Mo
             if (!known) Text("?", color = c.dim, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.22f).sp, modifier = Modifier.align(Alignment.BottomEnd))
         }
         // Drawn over the frame, not inside it: horns, wings and swords step out instead of being cut off.
-        if (known) EchoFigure(def, size = inner * 0.9f)
+        // A mythic one keeps its size whatever its aura leaves for the frame: the rarest must not look the smallest.
+        if (known) EchoFigure(def, size = if (mythic) size * 0.84f else size * 0.9f)
     }
 }
