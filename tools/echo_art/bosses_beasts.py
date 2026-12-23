@@ -218,20 +218,11 @@ def imperial_tarantula():
     def leg(path, widths, col):
         p = spine(path)
         n = len(p)
-        for i in range(5, n - 5, 5):
-            (x, y), (x1, y1) = p[i], p[i + 1]
-            q = math.hypot(x1 - x, y1 - y) or 1
-            k = -1 if x < 256 else 1
-            ux, uy = (x1 - x) / q, (y1 - y) / q
-            nx, ny = uy * k, -ux * k
-            w = widths[min(len(widths) - 1, i * len(widths) // n)] / 2
-            f.shape(f"{x + nx * (w - 6) - ux * 9:.0f},{y + ny * (w - 6) - uy * 9:.0f}! {x + nx * (w + 24):.0f},{y + ny * (w + 24):.0f}! {x + nx * (w - 6) + ux * 9:.0f},{y + ny * (w - 6) + uy * 9:.0f}!", col, shade=NO, rim=NO, line=4)
         bands = "".join(S(ribbon(f"{p[int(n * a)][0]:.0f},{p[int(n * a)][1]:.0f} {p[int(n * b)][0]:.0f},{p[int(n * b)][1]:.0f}", [80, 80]), plum) for a, b in ((.25, .37), (.52, .64)))
         f.shape(limb(path, widths), col, shade=(6, 7), inner=bands)
     # Legs up in arms on both sides.
     for k, fl in ((1, lambda s: s), (-1, flip)):
-        leg(fl("180,250 70,190 -10,250 -26,340"), [54, 48, 42, 30], dark(pink, .25))
-        leg(fl("190,280 100,250 40,320 40,400"), [54, 48, 42, 32], pink)
+        leg(fl("180,270 70,170 -20,230 -26,340"), [78, 72, 62, 46], pink)
     for w in pair("-46,330! -6,330! -4,366 -8,392! -78,392! -76,376 -44,366"):
         f.shape(w, boot, shade=(4, 5), inner=S("-52,326! 0,326! 0,344! -52,344!" if w[0] == "-" else flip("-52,326! 0,326! 0,344! -52,344!"), gold))
     # Wheels.
@@ -241,14 +232,14 @@ def imperial_tarantula():
         f.shape(oval(x, 420, 16, 22), gold, shade=(4, 5))
     f.shape("150,404! 362,404! 362,436! 150,436!", "#7A5238", shade=(4, 6))
     # Coat, burst open.
-    f.shape("256,196 344,222 372,290 350,360 256,384 162,360 140,290 168,222", navy, shade=(12, 13), inner=S("256,200! 318,240! 300,290! 320,320! 300,390! 212,390! 192,320! 212,290! 194,240!", pink) + "".join(L(s, 5, dark(pink, .4)) for s in ("228,300! 238,316! 248,300!", "264,300! 274,316! 284,300!")) + L("194,236 212,290 194,322 214,380", 8, gold) + L("318,236 300,290 318,322 298,380", 8, gold))
+    f.shape("256,196 344,222 372,290 350,360 256,384 162,360 140,290 168,222", navy, shade=(12, 13), inner=S("256,200! 318,240! 300,290! 320,320! 300,390! 212,390! 192,320! 212,290! 194,240!", pink) + L("194,236 212,290 194,322 214,380", 8, gold) + L("318,236 300,290 318,322 298,380", 8, gold))
     # Barrel, straight at you.
     f.shape(oval(256, 424, 104), iron, shade=(12, 14), inner=L(oval(256, 424, 88), 6, dark(iron, .4)))
     f.shape(oval(256, 424, 72), "#2A2038", shade=NO, rim=NO, line=6, inner=S(oval(264, 436, 62), "#1C1628"))
     f.shape(oval(262, 434, 48), "#7C86A8", shade=(8, 10), inner=S(oval(244, 414, 12, 9), "#C9D2E8"))
-    for a in range(0, 360, 45):
-        t = math.radians(a + 22)
-        f.shape(oval(256 + 88 * math.cos(t), 424 + 88 * math.sin(t), 7), gold, shade=NO, rim=NO, line=4)
+    for a in range(0, 360, 90):
+        t = math.radians(a + 45)
+        f.shape(oval(256 + 88 * math.cos(t), 424 + 88 * math.sin(t), 10), gold, shade=NO, rim=NO, line=4)
     # Face: mouthparts wide open.
     f.shape(burst(256, 196, 122, 102, 25, 4), pink, shade=(11, 12), inner=S("150,230! 210,210 256,220 302,210 362,230! 340,330 172,330", light(pink, .35)))
     f.shape("210,232! 256,244 302,232! 310,280 286,316 256,324 226,316 202,280", "#5A1430", shade=NO, rim=NO, inner=S("230,316 256,286 282,316 256,330", "#FFB03A"))
@@ -259,9 +250,6 @@ def imperial_tarantula():
     for x, k in ((206, 1), (306, -1)):
         f.shape(oval(x, 182, 35, 31), "#FFF1B8", shade=NO, rim=NO, line=6, inner=S(oval(x + 7 * k, 190, 14, 15), "#E8402A") + S(oval(x + 7 * k, 190, 6, 8), INK) + S(f"{x - 42 * k},130! {x + 42 * k},130! {x + 42 * k},190! {x - 42 * k},158!", plum))
         f.ink(f"{x - 40 * k},{156}! {x + 38 * k},{190}!", 10)
-        f.shape(oval(x - 48 * k, 208, 12), "#FFF1B8", shade=NO, rim=NO, line=4.5, inner=S(oval(x - 46 * k, 209, 5), "#E8402A"))
-    f.shape(oval(234, 146, 9), "#FFF1B8", shade=NO, rim=NO, line=4.5, inner=S(oval(236, 148, 4), "#E8402A"))
-    f.shape(oval(278, 146, 9), "#FFF1B8", shade=NO, rim=NO, line=4.5, inner=S(oval(276, 148, 4), "#E8402A"))
     # The hat, with one honourable hole.
     f.shape("66,150! 90,104 146,74 178,18 222,-14 256,-22 290,-14 334,18 366,74 422,104 446,150! 392,146 330,132 256,112 182,132 120,146", navy, shade=(11, 12), inner=L("74,144 150,128 200,114 256,96 312,114 362,128 438,144", 9, gold))
     f.shape("352,56! 366,66! 384,60! 378,78! 392,92! 372,94! 362,110! 354,92! 334,88! 348,76!", "#2A2440", shade=NO, rim=NO, line=4)

@@ -327,7 +327,7 @@ def culinary_ritual():
 
 
 def goblin_warlord():
-    """Seven beaten armies left their helmets behind. He has taught the helmets to walk."""
+    """Five beaten armies left their helmets behind. He has taught the helmets to walk."""
     f = Figure()
     skin, iron, gold, red, steel, hide, copper = "#7DB348", "#7C86A8", "#F2A93A", "#D8453A", "#D5DDF0", "#8A5E46", "#C07A44"
 
@@ -339,27 +339,18 @@ def goblin_warlord():
         f.turn()
     # Banner cape behind the pile.
     f.shape("150,150! 60,240 20,360 -10,470! 50,440! 80,490! 130,440! 256,460 382,440! 432,490! 462,440! 522,470! 492,360 452,240 362,150!", red, shade=(14, 15), inner="".join(both(s)(lambda q: L(q, 6, dark(red, .5))) for s in ("130,220 70,340 50,430", "160,260 120,360 110,430")))
-    # Legs.
-    helm(170, 420, 50, copper, 6)
-    helm(342, 420, 50, iron, -6)
-    helm(150, 486, 62, iron, 0, False)
-    helm(362, 486, 62, copper, 0, False)
-    # Cleaver arm, reared back.
-    helm(420, 230, 50, iron, 40, False)
+    # Two for feet, one for a body, one on each shoulder.
+    helm(146, 474, 84, copper, 0, False)
+    helm(366, 474, 84, copper, 0, False)
     f.turn(14, 470, 100, 0, 52)
     f.shape("458,20! 480,20! 482,230! 456,230!", hide, shade=(4, 4), inner=L("452,150 486,166", 5, "#4E3226") + L("452,180 486,196", 5, "#4E3226"))
     f.shape("470,-86! 386,-60 360,20 380,100! 420,76 474,78!", steel, shade=(11, 12), inner=L("396,-54 374,16 390,88", 12, "#FFFFFF") + L("430,-10 444,8 430,26", 5, "#93A4C2"))
     f.shape("478,-60! 520,-40! 506,0! 528,30! 478,60!", steel, shade=(6, 7))
     f.turn()
-    helm(456, 160, 42, copper, 14, False)
-    # Trunk of helmets.
-    helm(256, 372, 88, iron)
-    helm(180, 296, 66, copper, -14)
-    helm(332, 296, 66, iron, 14)
-    helm(256, 262, 78, gold)
+    helm(434, 226, 72, gold, 24, False)
+    helm(256, 372, 158, iron)
     # Fist arm, coming at you.
-    helm(92, 266, 52, iron, -34, False)
-    helm(54, 346, 56, copper, -14, False)
+    helm(84, 290, 76, gold, -30, False)
     f.shape("-30,420 -20,376 30,360 90,366 124,398 122,456 84,486 16,486 -22,464", iron, shade=(12, 13), inner=L("16,424 16,486", 6) + L("50,424 50,486", 6) + L("86,424 86,484", 6) + L("-24,416 120,416", 6, dark(iron, .5)))
     for x in (0, 34, 68, 104):
         f.shape(f"{x - 14},402! {x + 14},402! {x},366!", steel, shade=(4, 3), line=4.5)

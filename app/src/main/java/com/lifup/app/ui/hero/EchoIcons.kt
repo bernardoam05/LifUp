@@ -264,7 +264,7 @@ private val ECHO_ICONS: Map<String, ImageVector> = mapOf(
 fun ShadowDef.figure(): ImageVector = icon?.let { ECHO_ICONS[it] } ?: shadowIcon(shadowClass)
 
 /** Below this an emblem uses the sprite's "icon" cut: smaller, with a heavier outline. */
-private val ICON_CUT = 48.dp
+private val ICON_CUT = 80.dp
 
 /**
  * The echo's rendered sprite (tools/echo_art: echo_<id>.webp, and echo_<id>_icon.webp for small

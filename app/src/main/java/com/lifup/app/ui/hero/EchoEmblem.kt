@@ -127,3 +127,20 @@ fun EchoEmblem(def: ShadowDef, known: Boolean, size: Dp, modifier: Modifier = Mo
         if (known) EchoFigure(def, size = if (mythic) size * 0.84f else size * 0.9f)
     }
 }
+
+/**
+ * An echo as the subject of the screen (won, revealed, opened): no frame, just the drawing on a glow in
+ * its rarity's colour, with its aura when mythic. Unknown ones stay a silhouette.
+ */
+@Composable
+fun EchoPortrait(def: ShadowDef, size: Dp, modifier: Modifier = Modifier, known: Boolean = true) {
+    val c = Lif.colors
+    val rank = shadowRankColor(def.rank)
+    Box(modifier.size(size), contentAlignment = Alignment.Center) {
+        if (known) {
+            Box(Modifier.size(size).background(Brush.radialGradient(listOf(rank.copy(alpha = 0.45f), Color.Transparent))))
+            if (def.rank == ShadowRank.MARSHAL) MythicAura(def.aura ?: EchoAura.SPIN, size, AuraColors(rank, passiveColor(def.passive), c.gold))
+        }
+        EchoFigure(def, size = size * 0.88f, tint = if (known) null else c.dim.copy(alpha = 0.4f))
+    }
+}

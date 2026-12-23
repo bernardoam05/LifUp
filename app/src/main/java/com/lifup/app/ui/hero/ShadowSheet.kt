@@ -1,5 +1,9 @@
 package com.lifup.app.ui.hero
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Box
 import com.lifup.app.domain.swapSquad
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.alpha
@@ -75,12 +79,13 @@ fun ShadowSheet(s: GameState, id: String, reveal: Boolean = false, onDismiss: ()
     var swapping by remember { mutableStateOf(false) }
     if (swapping) SwapDialog(s, id) { swapping = false }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = c.panel) {
-        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                EchoEmblem(def, known = known, size = 72.dp)
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(if (known) def.name.local() else "???", style = MaterialTheme.typography.headlineSmall)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    EchoPortrait(def, 160.dp, known = known)
+                    Spacer(Modifier.height(4.dp))
+                    Text(if (known) def.name.local() else "???", style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Pill(stringResource(shadowRankName(def.rank)), color)
                         if (owned != null) Pill(stringResource(R.string.level_short, owned.level), color, filled = true)
@@ -88,7 +93,7 @@ fun ShadowSheet(s: GameState, id: String, reveal: Boolean = false, onDismiss: ()
                 }
                 if (owned != null) {
                     val fav = id in s.favoriteEchoes
-                    IconButton(onClick = { act { toggleFavoriteEcho(id) } }) {
+                    IconButton(onClick = { act { toggleFavoriteEcho(id) } }, modifier = Modifier.align(Alignment.TopEnd)) {
                         Icon(
                             if (fav) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                             stringResource(if (fav) R.string.favorite_remove else R.string.favorite_add),

@@ -32,13 +32,15 @@ import com.lifup.app.domain.ShadowDef
 import com.lifup.app.domain.ShadowRank
 import com.lifup.app.ui.Feedback
 import com.lifup.app.ui.Sfx
-import com.lifup.app.ui.hero.EchoEmblem
+import com.lifup.app.ui.hero.EchoPortrait
 import com.lifup.app.ui.hero.EchoFigure
 import com.lifup.app.ui.shadowRankColor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.sin
+
+private val PORTRAIT = 220.dp
 
 /** Only new echoes of Epic rank and above earn a reveal; everything else shows its card straight away. */
 fun ShadowDef.deservesReveal() = rank >= ShadowRank.KNIGHT
@@ -78,26 +80,26 @@ fun EchoReveal(def: ShadowDef, onDone: () -> Unit) {
             if (burst.value == 0f) {
                 // Build-up: the pulse quickens and the glow grows; rarity stays hidden until the hit.
                 val pulse = 1f + 0.06f * sin(t * t * 40f)
-                Box(Modifier.size(240.dp).scale(0.8f + 0.4f * t).clip(CircleShape).background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.10f + 0.35f * t), Color.Transparent))))
-                Box(Modifier.size(120.dp).scale(pulse).clip(CircleShape).background(Color.White.copy(alpha = 0.06f + 0.1f * t)), contentAlignment = Alignment.Center) {
-                    EchoFigure(def, size = 96.dp, tint = Color.White.copy(alpha = 0.25f + 0.6f * t))
+                Box(Modifier.size(340.dp).scale(0.8f + 0.3f * t).clip(CircleShape).background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.10f + 0.35f * t), Color.Transparent))))
+                Box(Modifier.size(PORTRAIT).scale(pulse), contentAlignment = Alignment.Center) {
+                    EchoFigure(def, size = PORTRAIT * 0.88f, tint = Color.White.copy(alpha = 0.25f + 0.6f * t))
                 }
             } else {
                 val b = burst.value
                 // Burst: rays and a ring in the rarity colour, a white flash fading out, the emblem springing in.
-                Canvas(Modifier.size(360.dp).alpha(1f - b * 0.6f)) {
+                Canvas(Modifier.size(420.dp).alpha(1f - b * 0.6f)) {
                     val center = Offset(size.width / 2, size.height / 2)
                     val rays = if (def.rank >= ShadowRank.COMMANDER) 16 else 10
                     repeat(rays) { i ->
                         val a = (i * 2 * Math.PI / rays + b * 0.6).toFloat()
-                        val r1 = size.minDimension * 0.18f
-                        val r2 = size.minDimension * (0.25f + 0.3f * b)
+                        val r1 = size.minDimension * 0.26f
+                        val r2 = size.minDimension * (0.32f + 0.3f * b)
                         drawLine(color, center + Offset(cos(a) * r1, sin(a) * r1), center + Offset(cos(a) * r2, sin(a) * r2), strokeWidth = 6f * (1 - b) + 2f)
                     }
                     drawCircle(color.copy(alpha = 0.5f * (1 - b)), radius = size.minDimension * (0.2f + 0.3f * b), style = androidx.compose.ui.graphics.drawscope.Stroke(8f))
                 }
-                Box(Modifier.size(260.dp).clip(CircleShape).background(Brush.radialGradient(listOf(color.copy(alpha = 0.55f * (1 - b * 0.5f)), Color.Transparent))))
-                EchoEmblem(def, known = true, size = 140.dp, modifier = Modifier.scale(pop.value))
+                Box(Modifier.size(340.dp).clip(CircleShape).background(Brush.radialGradient(listOf(color.copy(alpha = 0.55f * (1 - b * 0.5f)), Color.Transparent))))
+                EchoPortrait(def, PORTRAIT, Modifier.scale(pop.value))
                 Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = (0.7f * (1 - b * 3)).coerceAtLeast(0f))))
             }
         }

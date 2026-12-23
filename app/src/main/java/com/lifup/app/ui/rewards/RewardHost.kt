@@ -1,5 +1,6 @@
 package com.lifup.app.ui.rewards
 
+import androidx.compose.foundation.layout.Row
 import com.lifup.app.LifUpApp
 import com.lifup.app.domain.Core
 import com.lifup.app.domain.CoreMood
@@ -62,7 +63,9 @@ import com.lifup.app.ui.act
 import com.lifup.app.ui.components.Panel
 import com.lifup.app.ui.components.PrimaryButton
 import com.lifup.app.ui.content
-import com.lifup.app.ui.hero.ShadowTile
+import com.lifup.app.ui.hero.BossFigure
+import com.lifup.app.ui.hero.EchoEmblem
+import com.lifup.app.ui.hero.EchoPortrait
 import com.lifup.app.ui.hunterTitle
 import com.lifup.app.ui.local
 import com.lifup.app.ui.passiveText
@@ -136,16 +139,16 @@ fun RewardHost(s: GameState) {
                         stringResource(if (reward.isNew) R.string.reward_shadow_new else R.string.reward_shadow_copy),
                         def?.name?.local().orEmpty(), dismiss) {
                         if (def != null) {
-                            Box(Modifier.width(120.dp)) { ShadowTile(def, s.owned(def.id)?.level ?: 1) {} }
-                            Spacer(Modifier.height(8.dp))
-                            Line(stringResource(shadowRankName(def.rank)), shadowRankColor(def.rank))
+                            EchoPortrait(def, 180.dp)
+                            Line(stringResource(shadowRankName(def.rank)) + " · " + stringResource(R.string.level_short, s.owned(def.id)?.level ?: 1), shadowRankColor(def.rank))
                             Line(passiveText(def.passive, Rules.passiveValue(def, s.owned(def.id)?.level ?: 1, s.player.level)), Lif.colors.accent)
                             if (!reward.isNew) Line(stringResource(R.string.reward_copies, reward.copies), Lif.colors.muted)
                             reward.origin?.let { Line(echoReason(it, reward.originRef), Lif.colors.text) }
                         }
                     }
                 }
-                is Reward.BossDefeated -> RewardCard(Icons.Rounded.Whatshot, Lif.colors.red, stringResource(R.string.reward_boss_title), content.bossById[reward.bossId]?.title?.local().orEmpty(), dismiss) {
+                is Reward.BossDefeated -> RewardCard(null, Lif.colors.red, stringResource(R.string.reward_boss_title), content.bossById[reward.bossId]?.title?.local().orEmpty(), dismiss) {
+                    content.bossById[reward.bossId]?.let { BossFigure(it, 160.dp, defeated = false) }
                     Line("+${reward.xp} XP", Lif.colors.accent)
                     Line(stringResource(R.string.reward_gold, reward.gold), Lif.colors.gold)
                     reward.items.forEach { Line("+ " + content.itemById[it]?.name?.local().orEmpty()) }
@@ -290,7 +293,13 @@ private fun AchievementCard(unlocked: List<Reward.AchievementUnlocked>, dismiss:
         unlocked.flatMap { it.items }.groupingBy { it }.eachCount().forEach { (id, n) ->
             Line("+ " + content.itemById[id]?.name?.local().orEmpty() + if (n > 1) " ×$n" else "")
         }
-        unlocked.mapNotNull { a -> a.shadowId?.let { content.shadowById[it] } }.forEach { Line(stringResource(R.string.reward_echo, it.name.local()), Lif.colors.purple) }
+        unlocked.mapNotNull { a -> a.shadowId?.let { content.shadowById[it] } }.forEach {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                EchoEmblem(it, known = true, size = 56.dp)
+                Spacer(Modifier.width(10.dp))
+                Line(stringResource(R.string.reward_echo, it.name.local()), Lif.colors.purple)
+            }
+        }
     }
 }
 

@@ -66,7 +66,7 @@ def render(figures, ids, edge=15):
 
 
 def export():
-    """echo_<id> (320 px), echo_<id>_icon (192 px, heavier outline, for small emblems) and boss_<id> (384 px)."""
+    """echo_<id> (640 px, for portraits), echo_<id>_icon (256 px, heavier outline, for tiles) and boss_<id> (512 px)."""
     figures, out = load(), MAIN / "res/drawable-nodpi"
     content = {k: json.loads((MAIN / f"assets/content/{k}.json").read_text()) for k in ("shadows", "bosses")}
     echoes, bosses = ([x["id"] for x in (v if isinstance(v, list) else next(iter(v.values())))] for v in content.values())
@@ -75,11 +75,11 @@ def export():
     def save(image, name, px):
         image.resize((px, px), Image.LANCZOS).save(out / f"{name}.webp", quality=88, method=4)
     for i, image in render(figures, echoes):
-        save(image, f"echo_{i}", 320)
-    for i, image in render(figures, echoes, edge=22):
-        save(image, f"echo_{i}_icon", 192)
+        save(image, f"echo_{i}", 640)
+    for i, image in render(figures, echoes, edge=19):
+        save(image, f"echo_{i}_icon", 256)
     for i, image in render(figures, bosses):
-        save(image, "boss_" + i.removeprefix("boss_"), 384)
+        save(image, "boss_" + i.removeprefix("boss_"), 512)
     print(len(echoes), "echoes,", len(bosses), "bosses")
 
 

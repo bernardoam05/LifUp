@@ -106,7 +106,7 @@ fun ShopScreen(s: GameState) {
                     s.shop.shadowOffers.mapNotNull { content.shadowById[it] }.forEach { def ->
                         val cost = s.price(content, Rules.shopShadowPrice(def.rank), now)
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            ShadowTile(def, s.owned(def.id)?.level, reveal = true) { shadowInfo = def.id }
+                            ShadowTile(def, s.owned(def.id)?.level, reveal = true, figure = 80.dp) { shadowInfo = def.id }
                             // New to the collection, or how many of the copies the next level takes are already held.
                             val upgrade = s.upgradeCost(content, def.id)
                             Spacer(Modifier.height(6.dp))

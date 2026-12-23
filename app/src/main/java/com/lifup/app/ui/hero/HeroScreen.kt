@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.lifup.app.R
 import com.lifup.app.domain.GameState
@@ -208,6 +209,9 @@ private fun Profile(s: GameState) {
     }
 }
 
+/** The three wide tiles of the squad and the shop. */
+private const val SQUAD_TILE = 0.74f
+
 @Composable
 internal fun Squad(s: GameState, onOpen: (String) -> Unit) {
     val c = Lif.colors
@@ -219,11 +223,11 @@ internal fun Squad(s: GameState, onOpen: (String) -> Unit) {
             val def = id?.let { content.shadowById[it] }
             Box(Modifier.weight(1f)) {
                 if (def != null) {
-                    ShadowTile(def, s.owned(def.id)?.level, upgradable = s.canUpgrade(content, def.id), onClick = { onOpen(def.id) })
+                    ShadowTile(def, s.owned(def.id)?.level, upgradable = s.canUpgrade(content, def.id), figure = 80.dp, onClick = { onOpen(def.id) })
                     // Joined today: stays until tomorrow.
                     if (s.squadLocked(def.id)) Icon(Icons.Rounded.Lock, null, tint = c.dim, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(14.dp))
                 } else Box(
-                    Modifier.fillMaxWidth().aspectRatio(0.8f).clip(RoundedCornerShape(12.dp)).border(1.dp, c.border, RoundedCornerShape(12.dp)),
+                    Modifier.fillMaxWidth().aspectRatio(SQUAD_TILE).clip(RoundedCornerShape(12.dp)).border(1.dp, c.border, RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Rounded.Add, null, tint = c.dim) }
             }
@@ -378,20 +382,20 @@ internal fun LazyListScope.collection(s: GameState, filter: ShadowRank?, favorit
 }
 
 @Composable
-fun ShadowTile(def: ShadowDef, level: Int?, inSquad: Boolean = false, reveal: Boolean = false, upgradable: Boolean = false, onClick: () -> Unit) {
+fun ShadowTile(def: ShadowDef, level: Int?, inSquad: Boolean = false, reveal: Boolean = false, upgradable: Boolean = false, figure: Dp = 60.dp, onClick: () -> Unit) {
     val c = Lif.colors
     val color = shadowRankColor(def.rank)
     val owned = level != null || reveal
     Box {
         Column(
-            Modifier.fillMaxWidth().aspectRatio(0.8f).clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().aspectRatio(if (figure > 60.dp) SQUAD_TILE else 0.64f).clip(RoundedCornerShape(12.dp))
                 .background(if (owned) Brush.verticalGradient(listOf(color.copy(alpha = 0.16f), c.panel)) else Brush.verticalGradient(listOf(c.panel, c.panel)))
                 .border(if (inSquad) 2.dp else 1.dp, if (owned) color.copy(alpha = if (inSquad) 1f else 0.5f) else c.border, RoundedCornerShape(12.dp))
                 .clickable(onClick = onClick).padding(6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            EchoEmblem(def, known = owned, size = 46.dp)
+            EchoEmblem(def, known = owned, size = figure)
             Spacer(Modifier.height(6.dp))
             Text(
                 if (owned) def.name.local() else "???",
