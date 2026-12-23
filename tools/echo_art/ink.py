@@ -20,6 +20,22 @@ def mix(a, b, t):
     return hexa([x + (y - x) * t for x, y in zip(rgb(a), rgb(b))])
 
 
+def pair(s, axis=256):
+    """An outline and its mirror image."""
+    return s, flip(s, axis)
+
+
+def burst(x, y, r, r2, n, rot=0.0, twist=0.0):
+    """A star or a ring of spikes: n sharp points at r, valleys at r2; twist bends the points round."""
+    out = []
+    for i in range(n):
+        a = math.radians(rot - 90 + 360 / n * i)
+        b = a + math.pi / n
+        out.append(f"{x + r * math.cos(a + twist):.1f},{y + r * math.sin(a + twist):.1f}!")
+        out.append(f"{x + r2 * math.cos(b):.1f},{y + r2 * math.sin(b):.1f}!")
+    return " ".join(out)
+
+
 def dark(c, t=0.45):
     h, s, v = colorsys.rgb_to_hsv(*rgb(mix(c, "#1B1140", t)))
     return hexa(colorsys.hsv_to_rgb(h, min(1, s * 1.12), v))
@@ -176,5 +192,5 @@ class Figure:
 
     def svg(self, uid, edge=15):
         back = f'<g fill="{INK}" stroke="{INK}" stroke-width="{edge}" stroke-linejoin="round">{"".join(self.back)}</g>'
-        s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 544 544" width="512" height="512"><defs>{"".join(self.defs)}</defs>{back}{"".join(self.body)}</svg>'
+        s = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 632 632" width="512" height="512"><defs>{"".join(self.defs)}</defs>{back}{"".join(self.body)}</svg>'
         return s.replace("@", uid + "_")
