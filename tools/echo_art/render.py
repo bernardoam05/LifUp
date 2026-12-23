@@ -11,12 +11,17 @@ import json
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 HERE, SIZE = Path(__file__).resolve().parent, 1024
 MAIN = HERE.parent.parent / "app/src/main"
+_ramp = Image.new("L", (SIZE, 1))
+_ramp.putdata([min(255, min(x, SIZE - 1 - x) * 255 // 90) for x in range(SIZE)])
+_ramp = _ramp.resize((SIZE, SIZE))
+FADE = ImageChops.multiply(_ramp, _ramp.transpose(Image.ROTATE_90))
 
 
 def load(only=None):
@@ -30,30 +35,34 @@ def load(only=None):
 
 
 def fit(cell):
-    """Centre and scale by the inked figure; faint glow may run off the canvas."""
+    """Centre and scale by the inked figure; glow that reaches the canvas edge fades out before it."""
     box = cell.getchannel("A").point(lambda a: 255 if a > 190 else 0).getbbox()
     w, h = box[2] - box[0], box[3] - box[1]
     k = SIZE * .95 / max(w, h)
     cx, cy, r = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, SIZE / 2 / k
-    return cell.transform((SIZE, SIZE), Image.EXTENT, (cx - r, cy - r, cx + r, cy + r), Image.BICUBIC)
+    image = cell.transform((SIZE, SIZE), Image.EXTENT, (cx - r, cy - r, cx + r, cy + r), Image.BICUBIC)
+    alpha = image.getchannel("A")
+    image.putalpha(Image.composite(alpha, ImageChops.multiply(alpha, FADE), alpha.point(lambda a: 255 if a > 150 else 0)))
+    return image
+
+
+def draw(figures, batch, edge):
+    with tempfile.TemporaryDirectory(dir=Path.home()) as tmp:
+        page, shot = Path(tmp) / "p.html", Path(tmp) / "p.png"
+        page.write_text("<style>body{margin:0;width:2048px;display:flex;flex-wrap:wrap}svg{display:block}</style>"
+                        + "".join(figures[i]().svg(i, edge) for i in batch))
+        subprocess.run(["google-chrome", "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2.5",
+                        f"--user-data-dir={tmp}/c", "--default-background-color=00000000", f"--window-size=2048,{-(-len(batch) // 4) * 512}",
+                        f"--screenshot={shot}", page.as_uri()], check=True, capture_output=True, timeout=180)
+        sheet = Image.open(shot).convert("RGBA")
+    return [(i, fit(sheet.crop((n % 4 * 1280, n // 4 * 1280, n % 4 * 1280 + 1280, n // 4 * 1280 + 1280)))) for n, i in enumerate(batch)]
 
 
 def render(figures, ids, edge=15):
     """Yields (id, 1024 px image). `edge` is the weight of the outline round the whole figure."""
-    with tempfile.TemporaryDirectory(dir=Path.home()) as tmp:
-        for start in range(0, len(ids), 12):
-            batch = ids[start:start + 12]
-            page, shot = Path(tmp) / "p.html", Path(tmp) / "p.png"
-            page.write_text("<style>body{margin:0;width:2048px;display:flex;flex-wrap:wrap}svg{display:block}</style>"
-                            + "".join(figures[i]().svg(i, edge) for i in batch))
-            rows = -(-len(batch) // 4)
-            subprocess.run(["google-chrome", "--headless", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=2.5",
-                            f"--user-data-dir={tmp}/c", "--default-background-color=00000000", f"--window-size=2048,{rows * 512}",
-                            f"--screenshot={shot}", page.as_uri()], check=True, capture_output=True, timeout=90)
-            sheet = Image.open(shot).convert("RGBA")
-            for n, i in enumerate(batch):
-                x, y = n % 4 * 1280, n // 4 * 1280
-                yield i, fit(sheet.crop((x, y, x + 1280, y + 1280)))
+    with ThreadPoolExecutor(4) as pool:
+        for done in pool.map(lambda s: draw(figures, ids[s:s + 8], edge), range(0, len(ids), 8)):
+            yield from done
 
 
 def export():
@@ -64,7 +73,7 @@ def export():
     assert set(figures) == {*echoes, *bosses}, set(figures) ^ {*echoes, *bosses}
 
     def save(image, name, px):
-        image.resize((px, px), Image.LANCZOS).save(out / f"{name}.webp", quality=88, method=6)
+        image.resize((px, px), Image.LANCZOS).save(out / f"{name}.webp", quality=88, method=4)
     for i, image in render(figures, echoes):
         save(image, f"echo_{i}", 320)
     for i, image in render(figures, echoes, edge=22):
