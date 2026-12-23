@@ -1,7 +1,7 @@
 Transforma os teus hábitos num RPG. Cada dia traz um conjunto de missões — exercício, sono, foco, estudo, casa — e cumpri-las dá XP, ouro e atributos. Falhá-las tem custo real. Sem conta e sem anúncios: tudo fica no teu telemóvel, exceto as missões em par (opcionais) e a tua própria cópia de segurança do Android.
 
 <b>Missões diárias que crescem contigo</b>
-• Missões sorteadas de um catálogo de 95, com uma carga que sobe à medida que manténs os dias
+• Missões sorteadas de um catálogo de 93, com uma carga que sobe à medida que manténs os dias
 • Missões opcionais (meditação, natação, um instrumento, medicação…) ficam na Forja até as ativares
 • Fácil, Normal ou Difícil: escolhes quanto custa um dia falhado
 • Dias de descanso por semana e pausas para férias ou doença que não quebram a sequência
@@ -14,8 +14,8 @@ Transforma os teus hábitos num RPG. Cada dia traz um conjunto de missões — e
 <b>Um jogo a sério</b>
 • Um boss por semana, fraco a uma família de missões — são 27
 • Portais que abrem ao longo do dia com recompensas a dobrar
-• 117 ecos para colecionar, evoluir e equipar, cada um com a sua passiva; a loja tem 3 novos todos os dias
-• Ranks de caçador de E a SS e 27 conquistas
+• 120 ecos para colecionar, evoluir e equipar, cada um com a sua passiva; a loja tem 3 novos todos os dias
+• Ranks de caçador de E a SS e 29 conquistas
 
 <b>Conhece a Core</b>
 A tua companheira cresce com o teu rank ao longo de seis formas, de Potencial a Transcendência, e a cara dela acompanha o teu dia: focada, relaxada, a dormir à noite, feliz quando cumpres tudo.

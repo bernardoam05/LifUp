@@ -1,37 +1,94 @@
 name: Play bundle
 
-# Builds the signed App Bundle (.aab) to upload to Google Play, by hand from the Actions tab.
-# Needs four repository secrets: UPLOAD_KEYSTORE_BASE64 (the upload keystore, base64), UPLOAD_KEYSTORE_PASSWORD,
-# UPLOAD_KEY_ALIAS and UPLOAD_KEY_PASSWORD. The version comes from the newest folder in release-notes/.
+# Builds the signed App Bundle (.aab) for Google Play when a new release-notes/<version>/ folder reaches main (the same
+# moment the Release workflow publishes the GitHub APK), or by hand from the Actions tab. The bundle is always kept as
+# an artifact; with the PLAY_SERVICE_ACCOUNT_JSON secret it also goes straight to a testing track (docs/PLAY.md).
+# Production is left out on purpose: PLUS_FREE has to be false there, and that step is taken in the console.
+# Needs UPLOAD_KEYSTORE_BASE64 (the upload keystore, base64), UPLOAD_KEYSTORE_PASSWORD, UPLOAD_KEY_ALIAS and
+# UPLOAD_KEY_PASSWORD. The version comes from the newest folder in release-notes/.
 on:
+  push:
+    branches: [main]
+    paths: ['release-notes/**']
   workflow_dispatch:
+    inputs:
+      track:
+        description: Testing track to upload to
+        type: choice
+        options: [alpha, internal, none]
+        default: alpha
+
+permissions:
+  contents: read
+
+concurrency:
+  group: play
+  cancel-in-progress: false
 
 jobs:
   bundle:
     runs-on: ubuntu-latest
+    env:
+      PLAY_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Version
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+          TRACK: ${{ inputs.track || 'alpha' }}
+        # A push that only edits the notes of a version already out builds nothing: Play refuses a version twice.
+        run: |
+          v=$(ls release-notes | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          if [ "$GITHUB_EVENT_NAME" = push ] && git cat-file -e "$BEFORE:release-notes/$v/en.md" 2>/dev/null; then v=""; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "track=$TRACK" >> "$GITHUB_OUTPUT"
+          [ -n "$v" ] && echo "Bundling $v" || echo "No new version to bundle"
       - uses: actions/setup-java@v4
+        if: steps.version.outputs.version != ''
         with:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+        if: steps.version.outputs.version != ''
       - name: Upload key
+        if: steps.version.outputs.version != ''
         env:
           KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
         run: |
           [ -n "$KEYSTORE" ] || { echo "UPLOAD_KEYSTORE_BASE64 is not set"; exit 1; }
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload.jks"
       - name: Unit tests and bundle
+        if: steps.version.outputs.version != ''
         env:
           UPLOAD_KEYSTORE: ${{ runner.temp }}/upload.jks
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: |
-          v=$(ls release-notes | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
-          ./gradlew testPlayReleaseUnitTest bundlePlayRelease -PappVersion=$v
+        run: ./gradlew testPlayReleaseUnitTest bundlePlayRelease -PappVersion=${{ steps.version.outputs.version }}
       - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.version != ''
         with:
           name: play-bundle
           path: app/build/outputs/bundle/playRelease/*.aab
+      - name: What's new
+        if: steps.version.outputs.version != ''
+        run: python3 tools/play-whatsnew.py "${{ steps.version.outputs.version }}" "$RUNNER_TEMP/whatsnew"
+      - name: No Play account
+        if: steps.version.outputs.version != '' && steps.version.outputs.track != 'none' && env.PLAY_ACCOUNT == ''
+        run: echo "::notice::PLAY_SERVICE_ACCOUNT_JSON is not set. The bundle is in the artifacts, to upload by hand."
+      # Pinned to a commit: this step holds the key to the Play account.
+      - name: Upload to the testing track
+        if: steps.version.outputs.version != '' && steps.version.outputs.track != 'none' && env.PLAY_ACCOUNT != ''
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.lifup.app
+          releaseFiles: app/build/outputs/bundle/playRelease/*.aab
+          tracks: ${{ steps.version.outputs.track }}
+          status: completed
+          releaseName: ${{ steps.version.outputs.version }}
+          whatsNewDirectory: ${{ runner.temp }}/whatsnew
+          mappingFile: app/build/outputs/mapping/playRelease/mapping.txt

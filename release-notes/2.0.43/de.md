@@ -1,0 +1,6 @@
+- [new] Alle 120 Echos haben jetzt eine eigene illustrierte Figur, in der Sammlung, auf ihrer Karte und bei der Enthüllung. Noch unentdeckte zeigen eine klarere Silhouette.
+- [new] Abwesenheit wird nicht mehr Tag für Tag bestraft. Nach zwei Tagen ohne die App verlierst du keine XP und kein Gold mehr, und bei der Rückkehr gibt es nur eine Willkommenskarte.
+- [new] Eine Partner-Serie ist noch zu retten. Verpasst einer von euch einen Tag, kommt sie zurück, wenn ihr beide die nächste Mission schafft, einmal alle 7 Tage.
+- [tweak] Freundlichere Erinnerungen: was heute in Reichweite ist statt was auf dem Spiel steht. Bist du weg, kommen wenige Nachrichten und dann Stille.
+- [fix] Gesperrte Skins und gespeicherte Teams öffnen beim Antippen den CoreQuest+-Bildschirm, und er sagt Bescheid, wenn der Play Store nicht erreichbar ist.
+- [tweak] Die Datenschutzerklärung erklärt jetzt die Android-Sicherung und was mit Partnerdaten passiert, wenn du die App deinstallierst.

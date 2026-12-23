@@ -1,0 +1,6 @@
+- [new] Les 120 Échos ont maintenant leur propre figure illustrée, dans la collection, sur leur fiche et à leur révélation. Ceux qui restent à découvrir ont une silhouette plus nette.
+- [new] L'absence n'est plus punie jour après jour. Après deux jours sans ouvrir l'app, tu ne perds plus d'XP ni d'or, et une seule carte t'accueille au retour.
+- [new] La série en binôme peut être sauvée. Si l'un de vous manque un jour, elle revient quand vous faites tous les deux la mission suivante, une fois tous les 7 jours.
+- [tweak] Des rappels plus bienveillants : ce qui est à ta portée aujourd'hui, plutôt que ce qui est en danger. En cas d'absence, quelques messages puis le silence.
+- [fix] Les apparences verrouillées et les équipes enregistrées ouvrent l'écran CoreQuest+ au toucher, et il prévient si le Play Store est injoignable.
+- [tweak] La politique de confidentialité explique maintenant la sauvegarde Android et ce que deviennent les données du binôme si tu désinstalles.

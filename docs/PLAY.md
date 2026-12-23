@@ -27,9 +27,18 @@ Guarda o `upload.jks` e as passwords fora do repositório (gestor de passwords e
 
 Na consola, ativa a **Assinatura de apps do Google Play**: a Google guarda a chave final e tu usas só a de upload. Se perderes a de upload, ela pode ser reposta.
 
-## 2. Gerar o bundle
+## 2. Gerar o bundle e enviá-lo para teste
 
-Em Actions → **Play bundle** → Run workflow. O `.aab` aparece em Artifacts. A versão é a pasta mais recente de `release-notes/`.
+Quando uma pasta nova de `release-notes/` chega ao `main`, o workflow **Play bundle** gera o `.aab` dessa versão, ao mesmo tempo que o `Release` publica o APK no GitHub. Também se lança à mão em Actions → **Play bundle** → Run workflow, com a faixa à escolha. O `.aab` fica sempre em Artifacts.
+
+Com o secret `PLAY_SERVICE_ACCOUNT_JSON`, o bundle segue sozinho para o **teste fechado** (faixa `alpha`), com as novidades nas 5 línguas tiradas das notas da versão. Sem ele, descarrega-se de Artifacts e envia-se na consola. A produção não está no workflow de propósito (ver `PLUS_FREE` em 4).
+
+Para criar o secret (uma vez):
+
+1. Na Google Cloud, no projeto `questborn-38f2a`, ativa a **Google Play Android Developer API**.
+2. Em IAM e administração → Contas de serviço, cria uma conta (por exemplo `play-upload`), **sem papéis**. No separador Chaves, adiciona uma chave JSON: o ficheiro é descarregado.
+3. Na Play Console, em Utilizadores e permissões, convida o email dessa conta e dá-lhe acesso só à CoreQuest, com a permissão de lançar em faixas de teste (não a de produção).
+4. No GitHub, em Settings → Secrets and variables → Actions, cria `PLAY_SERVICE_ACCOUNT_JSON` com o conteúdo do ficheiro. Depois apaga o ficheiro do computador.
 
 ## 3. Consola da Play: o que preencher
 

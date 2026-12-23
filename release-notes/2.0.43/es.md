@@ -1,0 +1,6 @@
+- [new] Los 120 Ecos tienen ahora su propia figura ilustrada, en la colección, en su ficha y al revelarse. Los que faltan por descubrir se ven en una silueta más clara.
+- [new] Estar fuera ya no se castiga día tras día. Tras dos días sin abrir la app dejas de perder XP y oro, y al volver hay una sola tarjeta de bienvenida.
+- [new] La racha en pareja ya se puede salvar. Si uno de los dos falla un día, vuelve cuando ambos cumplís la misión siguiente, una vez cada 7 días.
+- [tweak] Recordatorios más amables: lo que está a tu alcance hoy, en vez de lo que está en peligro. Si estás fuera, pocos mensajes y luego silencio.
+- [fix] Las pieles bloqueadas y los equipos guardados abren la pantalla de CoreQuest+ al tocarlos, y esta avisa si no puede contactar con Play Store.
+- [tweak] La política de privacidad explica ahora la copia de seguridad de Android y qué pasa con los datos de la pareja si desinstalas.

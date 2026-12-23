@@ -1,0 +1,6 @@
+- [new] All 120 Echoes now have their own illustrated figure, in the collection, on their card and when they are revealed. Those still to be found show as a clearer silhouette.
+- [new] Time away is no longer punished day after day. After two days without opening the app you stop losing XP and gold, and coming back brings a single welcome card.
+- [new] A pair streak can be saved. If one of you misses a day, it comes back when you both do the next mission, once every 7 days.
+- [tweak] Kinder reminders: what is within reach today instead of what is at risk. If you are away, just a few messages and then silence.
+- [fix] Locked skins and saved squads now open the CoreQuest+ screen when tapped, and it says so when the Play Store can't be reached.
+- [tweak] The privacy policy now explains Android's own backup and what happens to pair data if you uninstall.

@@ -1,0 +1,6 @@
+- [new] Os 120 Ecos têm agora uma figura própria ilustrada, na coleção, na ficha e quando são revelados. Os que faltam descobrir aparecem numa silhueta mais nítida.
+- [new] Estar fora já não é castigado dia após dia. Ao fim de dois dias sem abrir a app deixas de perder XP e ouro, e no regresso há um só cartão de boas-vindas.
+- [new] A sequência do par já se pode salvar. Se um dos dois falhar um dia, volta quando ambos cumprirem a missão seguinte, uma vez a cada 7 dias.
+- [tweak] Lembretes mais simpáticos: o que está ao teu alcance hoje, em vez do que está em risco. Se estiveres fora, são poucas mensagens e depois silêncio.
+- [fix] As peles bloqueadas e as equipas guardadas abrem o ecrã do CoreQuest+ ao toque, e este avisa quando não consegue contactar a Play Store.
+- [tweak] A política de privacidade explica agora a cópia de segurança do Android e o que acontece aos dados do par se desinstalares.
