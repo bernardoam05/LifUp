@@ -1,0 +1,3 @@
+- [new] Os 120 Ecos foram redesenhados, um a um. Cada um tem agora cara, pose e história próprias, sem peças repetidas.
+- [new] Os bosses já se veem. O boss da semana aparece no cartão em Hoje, fica a cinzento quando o derrotas e mostra-se em grande na vitória.
+- [tweak] Ganhar um Eco sabe a mais: aparece em grande, tanto na revelação como no cartão. A ficha, o esquadrão, a coleção e a loja também têm desenhos maiores.

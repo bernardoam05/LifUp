@@ -1,0 +1,3 @@
+- [new] Los 120 Ecos se han redibujado, uno a uno. Cada uno tiene ahora su cara, su pose y su historia, sin piezas repetidas.
+- [new] Los jefes por fin se ven. El jefe de la semana aparece en su tarjeta en Hoy, se vuelve gris al derrotarlo y se muestra en grande en la victoria.
+- [tweak] Ganar un Eco se nota más: aparece en grande, tanto al revelarse como en su tarjeta. La ficha, el escuadrón, la colección y la tienda también tienen dibujos más grandes.

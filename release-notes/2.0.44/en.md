@@ -1,0 +1,3 @@
+- [new] All 120 Echoes have been redrawn, one by one. Each now has its own face, pose and story, with no repeated parts.
+- [new] You can finally see the bosses. The weekly boss appears on its card in Today, turns grey once beaten and shows up large when you win.
+- [tweak] Winning an Echo feels bigger: it now fills the reveal and its card. The Echo sheet, squad, collection and shop have larger drawings too.

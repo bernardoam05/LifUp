@@ -1,0 +1,3 @@
+- [new] Les 120 Échos ont été redessinés, un par un. Chacun a maintenant son visage, sa pose et son histoire, sans pièces répétées.
+- [new] On voit enfin les boss. Celui de la semaine apparaît sur sa carte dans Aujourd'hui, devient gris une fois vaincu et s'affiche en grand à la victoire.
+- [tweak] Gagner un Écho a plus d'impact : il s'affiche en grand, à la révélation comme sur sa carte. La fiche, l'escouade, la collection et la boutique ont aussi des dessins plus grands.

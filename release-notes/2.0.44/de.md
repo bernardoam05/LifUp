@@ -1,0 +1,3 @@
+- [new] Alle 120 Echos wurden neu gezeichnet, einer nach dem anderen. Jeder hat jetzt sein eigenes Gesicht, seine Pose und seine Geschichte, ohne wiederholte Teile.
+- [new] Die Bosse sind endlich zu sehen. Der Wochenboss erscheint auf seiner Karte in Heute, wird nach dem Sieg grau und zeigt sich dann groß.
+- [tweak] Ein neues Echo wirkt jetzt größer: bei der Enthüllung und auf seiner Karte. Auch Echo-Ansicht, Trupp, Sammlung und Shop haben größere Zeichnungen.
