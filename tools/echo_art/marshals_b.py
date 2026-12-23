@@ -23,7 +23,9 @@ def soul_reaper():
     f.shape(oval(252, 150, 24, 22), "#15111F", shade=NO, rim=NO)
     f.glow(252, 150, 32, soul, .9)
     f.flat(oval(250, 152, 8, 8), "#FFE6EC")
-    f.shape(oval(292, 148, 10, 15), "#15111F", shade=NO, rim=NO, line=4)
+    f.shape(oval(295, 149, 13, 18), "#15111F", shade=NO, rim=NO, line=4)
+    f.glow(295, 149, 19, soul, .9)
+    f.flat(oval(294, 151, 5, 7), "#FFE6EC")
     f.ink("220,130 246,118 276,124", 7)
     # Talon on the shaft; the other holds the lantern.
     f.shape(ribbon("330,250 372,280 388,300", [44, 34, 26]), cloak, shade=(6, 7))
