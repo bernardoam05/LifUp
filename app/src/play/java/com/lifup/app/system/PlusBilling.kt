@@ -96,6 +96,7 @@ object PlusBilling {
     fun buy(activity: Activity, productId: String) {
         val c = client ?: return start(activity)
         val d = details[productId] ?: return loadOffers()
+        thanks.value = false // an earlier tip's thanks would read as this one having gone through
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(d).build()))
             .build()
