@@ -186,22 +186,27 @@ object PairCloud {
             FieldPath.of("expireAt"), expiry(),
         )
         prune.forEach { more += FieldPath.of("done", it); more += FieldValue.delete() }
-        ref.collection("parts").document(p.myUid)
-            .update(FieldPath.of("done", cycle), mapOf("at" to FieldValue.serverTimestamp(), "amount" to amount.coerceIn(0, 100_000)), *more.toTypedArray())
-            .await()
+        val part = ref.collection("parts").document(p.myUid)
+        try {
+            part.update(FieldPath.of("done", cycle), mapOf("at" to FieldValue.serverTimestamp(), "amount" to amount.coerceIn(0, 100_000)), *more.toTypedArray()).await()
+        } catch (e: FirebaseFirestoreException) {
+            // Written before, with the app gone before it could note it: a completion is never rewritten, and is fine as it is.
+            if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED || cycle !in marksOf(part.get(Source.SERVER).await().get("done"))) throw e
+        }
         if (bump) runCatching { ref.update("expireAt", expiry()).await() }
         Unit
     }
 
-    /** This phone back in a pair: its id now, and the completions the cloud had from it (null = couldn't be read). */
+    /** This phone back in a pair: its id now, and the completions the cloud had from it (null = its part is gone). */
     class Back(val uid: String, val mine: Map<String, PartnerMark>?)
 
     /**
      * After a reinstall the anonymous sign-in is a new one, while the pair came back with the backup. Proves this phone
      * was in the pair with its secret, puts the new id in place of [PairQuest.myUid] and starts a fresh part (the old
-     * one's completions can't be copied, since the server stamps them; they are read before it goes). Returns the id and
-     * those completions; null when there is nothing to take back, or when the pair can't be reclaimed (it changed meanwhile), in which case
-     * the next read finds this phone out of it and ends the pair as before.
+     * one's completions can't be copied, since the server stamps them; the caller drops it with [forgetPart] once they are
+     * noted). Returns the id and those completions; null when there is nothing to take back, or when the pair can't be
+     * reclaimed (it changed meanwhile), in which case the next read finds this phone out of it and ends the pair as
+     * before. Every step can be repeated, so one cut short is finished by the next sync.
      */
     suspend fun reclaim(context: Context, p: PairQuest, name: String, level: Int): Back? = call {
         val me = uid(context)
@@ -220,14 +225,25 @@ object PairCloud {
         try {
             ref.update(mapOf("members" to listOfNotNull(p.partnerUid, me), "proof" to p.secret, "reclaimed" to p.myUid, "expireAt" to expiry())).await()
         } catch (e: FirebaseFirestoreException) {
-            if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED || e.code == FirebaseFirestoreException.Code.NOT_FOUND) return@call null
-            throw e
+            if (e.code == FirebaseFirestoreException.Code.NOT_FOUND) return@call null
+            if (e.code != FirebaseFirestoreException.Code.PERMISSION_DENIED) throw e
+            // Refused, yet maybe already in from an earlier try (repeating the same swap is fine, a changed pair isn't).
+            val pair = try {
+                ref.get(Source.SERVER).await()
+            } catch (e: FirebaseFirestoreException) {
+                if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) return@call null else throw e
+            }
+            if ((pair.get("members") as? List<*>)?.contains(me) != true) return@call null
         }
-        // The place is already taken back, which can't be repeated: a failed read must not stop the rest.
-        val mine = runCatching { marksOf(old.get(Source.SERVER).await().get("done")) }.getOrNull()
+        val part = old.get(Source.SERVER).await()
         ref.collection("parts").document(me).set(partDoc(name, level)).await()
-        runCatching { old.delete().await() }
-        Back(me, mine)
+        Back(me, if (part.exists()) marksOf(part.get("done")) else null)
+    }
+
+    /** Clears the part left under this phone's old id, once its completions are safe here. */
+    suspend fun forgetPart(context: Context, pairId: String, uid: String) = call {
+        db(context).collection("pairs").document(pairId).collection("parts").document(uid).delete().await()
+        Unit
     }
 
     /** Tells the partner about this player's pause ("first/last" day), or with null that it is over. */

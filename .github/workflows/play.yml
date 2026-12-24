@@ -17,6 +17,13 @@ on:
         type: choice
         options: [alpha, internal, none]
         default: alpha
+      paid:
+        description: CoreQuest+ has to be bought (to try a purchase; internal track or none only)
+        type: boolean
+        default: false
+      version:
+        description: Version to build, when it isn't the newest in release-notes (Play takes each one only once)
+        type: string
 
 permissions:
   contents: read
@@ -39,9 +46,16 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           TRACK: ${{ inputs.track || 'alpha' }}
+          PAID: ${{ inputs.paid || false }}
+          VERSION: ${{ inputs.version }}
         # A push that only edits the notes of a version already out builds nothing: Play refuses a version twice.
         run: |
           v=$(ls release-notes | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          if [ -n "$VERSION" ]; then
+            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Not a version"; exit 1; }
+            v="$VERSION"
+          fi
+          if [ "$PAID" = true ] && [ "$TRACK" = alpha ]; then echo "::error::The closed test keeps CoreQuest+ free"; exit 1; fi
           if [ "$GITHUB_EVENT_NAME" = push ] && git cat-file -e "$BEFORE:release-notes/$v/en.md" 2>/dev/null; then v=""; fi
           echo "version=$v" >> "$GITHUB_OUTPUT"
           echo "track=$TRACK" >> "$GITHUB_OUTPUT"
@@ -67,7 +81,7 @@ jobs:
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-        run: ./gradlew testPlayReleaseUnitTest bundlePlayRelease -PappVersion=${{ steps.version.outputs.version }}
+        run: ./gradlew testPlayReleaseUnitTest bundlePlayRelease -PappVersion=${{ steps.version.outputs.version }} -PplusFree=${{ inputs.paid && 'false' || 'true' }}
       - uses: actions/upload-artifact@v4
         if: steps.version.outputs.version != ''
         with:
@@ -75,7 +89,10 @@ jobs:
           path: app/build/outputs/bundle/playRelease/*.aab
       - name: What's new
         if: steps.version.outputs.version != ''
-        run: python3 tools/play-whatsnew.py "${{ steps.version.outputs.version }}" "$RUNNER_TEMP/whatsnew"
+        run: |
+          mkdir -p "$RUNNER_TEMP/whatsnew"
+          v="${{ steps.version.outputs.version }}"
+          if [ -d "release-notes/$v" ]; then python3 tools/play-whatsnew.py "$v" "$RUNNER_TEMP/whatsnew"; fi
       - name: No Play account
         if: steps.version.outputs.version != '' && steps.version.outputs.track != 'none' && env.PLAY_ACCOUNT == ''
         run: echo "::notice::PLAY_SERVICE_ACCOUNT_JSON is not set. The bundle is in the artifacts, to upload by hand."

@@ -62,6 +62,8 @@ Para criar o secret (uma vez):
 
 Durante o teste o CoreQuest+ é gratuito no build da Play (`PLUS_FREE` no flavour `play`, em `app/build.gradle.kts`). **Pôr a `false` antes da produção.**
 
+Para experimentar uma compra sem mexer no teste fechado: Actions → **Play bundle** → Run workflow, com a faixa `internal` (ou `none`, para enviar à mão), `paid` ligado e uma versão ainda não usada. O email de quem compra tem de estar em Play Console → Definições → Testes de licenças, para a Play oferecer um cartão de teste e não cobrar.
+
 Pelo menos **12 testadores** inscritos durante **14 dias seguidos** antes de pedir acesso à produção. Cria a faixa de teste fechado, junta os emails (amigos, colegas) e pede-lhes que instalem e usem a app.
 
 ## 5. Quem já usa a versão do GitHub

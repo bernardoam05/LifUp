@@ -486,6 +486,42 @@ class PairsTest {
         assertEquals(0, s.back("2026-11-12T09:01", null, emptyMap()).p().streak)
     }
 
+    @Test fun `days kept offline after a restore are not judged again when the cloud answers`() {
+        var s = restored("2026-11-12", doneBefore = true)
+        for (d in 12..15) { s = run(s, "2026-11-${d}T10:00") { completePairPart("p1") }; s = run(s, "2026-11-${d}T22:00") }
+        assertEquals(0L, s.p().restoredAt) // it gave up waiting
+        val mine = mapOf("2026-11-11" to mark("2026-11-11T18:00"))
+        val back = s.back("2026-11-15T23:00", mine, (11..15).associate { "2026-11-$it" to mark("2026-11-${it}T20:00") })
+        assertFalse(ToastKind.PAIR_MISSED in toasts(back))
+        assertEquals(PairOutcome.BOTH, back.p().parts.first { it.cycle == "2026-11-14" }.outcome)
+        assertTrue(back.p().streak >= 6)
+        // Answered within the wait, but days later than the restore: only what came before it is filled in.
+        var soon = restored("2026-11-12", doneBefore = true)
+        soon = run(soon, "2026-11-12T10:00") { completePairPart("p1") }
+        soon = soon.back("2026-11-13T09:00", mine, mapOf("2026-11-11" to mark("2026-11-11T20:00"), "2026-11-12" to mark("2026-11-12T20:00")))
+        assertEquals(7, soon.p().streak)
+    }
+
+    @Test fun `under the same id, what the cloud has is not sent again nor its gaps held against the player`() {
+        var s = run(withPair(pair().copy(streak = 5)), "2026-11-11T18:00") { completePairPart("p1") }
+        s = Engine.run(s, Ctx(content, at("2026-11-14T09:00"), zone, Random(1)), before = { markPairsRestored() })
+        val back = run(s, "2026-11-14T09:01") { pairReclaimed("p1", "ana", mapOf("2026-11-11" to mark("2026-11-11T18:00"))) }
+        assertTrue(back.p().parts.first { it.cycle == "2026-11-11" }.sent)
+        assertEquals(listOf("2026-11-11", "2026-11-14"), back.p().parts.map { it.cycle })
+    }
+
+    @Test fun `a restored one-off waits for the cloud before it ends`() {
+        val p = pair(PairRepeat.ONCE, start = "2026-11-12")
+        val backup = withPair(p)
+        val s = run(backup.keepingLive(GameState(), at("2026-11-13T09:00")), "2026-11-13T09:00")
+        assertFalse(s.p().ended)
+        val both = mapOf("2026-11-12" to mark("2026-11-12T20:00"))
+        val back = s.back("2026-11-13T09:01", both, both)
+        assertEquals(PairOutcome.BOTH, back.p().parts.single().outcome)
+        assertTrue(back.p().ended)
+        assertTrue(back.player.xp > s.player.xp || back.player.level > s.player.level)
+    }
+
     @Test fun `a save restored by Android marks its pairs once, a live one is left alone`() {
         val backup = withPair(pair().copy(streak = 5))
         val s = Engine.run(backup, Ctx(content, at("2026-11-12T09:00"), zone, Random(1)), before = { markPairsRestored() })

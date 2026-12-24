@@ -62,8 +62,9 @@ android {
         create("play") {
             dimension = "store"
             buildConfigField("boolean", "SELF_UPDATE", "false")
-            // CoreQuest+ free for everyone while the app is in closed testing. Set to false before production.
-            buildConfigField("boolean", "PLUS_FREE", "true")
+            // CoreQuest+ free for everyone while the app is in closed testing. Set to false before production;
+            // -PplusFree=false builds the paid one, to try a purchase on the internal track.
+            buildConfigField("boolean", "PLUS_FREE", ((findProperty("plusFree") as String?) ?: "true").toBooleanStrict().toString())
             signingConfig = signingConfigs.getByName(if (System.getenv("UPLOAD_KEYSTORE") != null) "upload" else "debug")
         }
     }

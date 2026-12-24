@@ -123,8 +123,8 @@ fun Tx.pairPauseSent(id: String, pause: String) = updatePair(id) { it.copy(pause
 /**
  * This phone is back in the pair after a backup, usually under a new anonymous id (a reinstall). Its part in the cloud
  * is then a fresh one: nothing there needs pruning, its pause has to be told again, and so do the completions that
- * haven't settled. [mine]: what this phone had completed, as the cloud had it (null = couldn't be read). Those are done
- * here too, and the cycles the backup never saw are added, so the sequence comes out as the partner counts it.
+ * haven't settled. [mine]: what this phone had completed, as the cloud had it (null = its part is gone). Those are done
+ * here too, and so are the cycles between the backup and the restore, which the backup never saw.
  */
 fun Tx.pairReclaimed(id: String, uid: String, mine: Map<String, PartnerMark>?) {
     val before = s.pairs.firstOrNull { it.id == id } ?: return
@@ -132,6 +132,8 @@ fun Tx.pairReclaimed(id: String, uid: String, mine: Map<String, PartnerMark>?) {
     if (fresh) updatePair(id) { p ->
         p.copy(myUid = uid, sentCycles = emptyList(), pauseSent = null, parts = p.parts.map { if (it.outcome == null) it.copy(sent = false) else it })
     }
+    // Same id: what the cloud already has isn't owed, and it would refuse it twice.
+    else if (mine != null) updatePair(id) { p -> p.copy(parts = p.parts.map { if (it.doneAt != null && it.cycle in mine) it.copy(sent = true) else it }) }
     if (mine == null || before.restoredAt == 0L) return
     val from = runCatching { LocalDate.parse(before.restoredFrom) }.getOrNull()
     if (from != null && before.joined) {
@@ -139,7 +141,9 @@ fun Tx.pairReclaimed(id: String, uid: String, mine: Map<String, PartnerMark>?) {
         var day = maxOf(from.plusDays(1), ctx.today.minusDays(PairRules.KEEP_CYCLES - 1L))
         while (day <= ctx.today) {
             val cycle = day.toString()
-            if (before.isCycleDay(day) && before.deadline(cycle) <= ctx.now && before.parts.none { it.cycle == cycle }) {
+            // From the restore on, this phone kept its own count. Under the same id nothing says the app was ever away
+            // from it, so only what the cloud has is added.
+            if (before.isCycleDay(day) && before.deadline(cycle) <= before.restoredAt && (fresh || cycle in mine) && before.parts.none { it.cycle == cycle }) {
                 newPart(before, cycle)?.let { part -> updatePair(id) { it.copy(parts = it.parts + part) } }
             }
             day = day.plusDays(1)
@@ -149,7 +153,7 @@ fun Tx.pairReclaimed(id: String, uid: String, mine: Map<String, PartnerMark>?) {
     val p = s.pairs.first { it.id == id }
     p.parts.filter { it.outcome == null && it.doneAt == null }.forEach { part ->
         val at = mine[part.cycle]?.at?.takeIf { it <= p.deadline(part.cycle) } ?: return@forEach
-        // The backup doesn't have what it paid either. Same id: the cloud already has it, and refuses it twice.
+        // The backup doesn't have what it paid either.
         finishPart(p, part, minOf(at, p.deadline(part.cycle) - 1), sent = !fresh)
     }
 }
@@ -474,6 +478,8 @@ private fun Tx.finishPart(p: PairQuest, part: PairPart, at: Long, sent: Boolean 
  */
 fun Tx.ensurePairs() {
     if (s.pairs.isEmpty()) return
+    // No answer from the cloud for too long: a restored pair goes on with what the backup had.
+    s = s.copy(pairs = s.pairs.map { if (it.restoredAt > 0 && ctx.now >= it.restoredAt + PairRules.GIVE_UP_MS) it.copy(restoredAt = 0, restoredFrom = "") else it })
     s.pairs.forEach { p ->
         p.parts.filter { it.outcome == null }.forEach { part -> settlePart(p.id, part.cycle) }
         val cur = s.pairs.first { it.id == p.id }
@@ -500,7 +506,7 @@ fun Tx.ensurePairs() {
             }
         }
         updatePair(p.id) { q ->
-            val noMore = q.recurrence.kind == PairRepeat.ONCE && q.nextCycle(ctx.now) == null && q.parts.all { it.outcome != null }
+            val noMore = q.restoredAt == 0L && q.recurrence.kind == PairRepeat.ONCE && q.nextCycle(ctx.now) == null && q.parts.all { it.outcome != null }
             // A cycle the partner never joined in time just lapses: nothing was promised.
             val lapsed = !q.joined && q.recurrence.kind == PairRepeat.ONCE && q.nextCycle(ctx.now) == null
             q.copy(
@@ -521,8 +527,8 @@ private fun Tx.newPart(p: PairQuest, cycle: String): PairPart? {
 
 private fun Tx.settlePart(id: String, cycle: String) {
     val p = s.pairs.first { it.id == id }
-    // Just back from a backup: the cloud may know this was done. Without an answer for long enough, it settles as is.
-    if (!p.ended && p.restoredAt > 0 && ctx.now < p.restoredAt + PairRules.GIVE_UP_MS) return
+    // Just back from a backup: the cloud may know this was done (see [ensurePairs] for how long it waits).
+    if (!p.ended && p.restoredAt > 0) return
     val part = p.parts.first { it.cycle == cycle }
     val deadline = p.deadline(cycle)
     // An ended pair has no partner left to wait for.

@@ -117,7 +117,13 @@ describe('pairs', () => {
     await assertFails(getDoc(doc(db('ana'), 'pairs/p1')));
     await assertSucceeds(getDoc(doc(db('ana2'), 'pairs/p1/parts/ana')));                               // what was done before
     await assertSucceeds(setDoc(doc(db('ana2'), 'pairs/p1/parts/ana2'), part()));
+    // Cut short after the swap: every step can be done again (the same swap only renews the pair).
+    await assertSucceeds(updateDoc(doc(db('ana2'), 'pairs/p1'), swap()));
+    await assertSucceeds(getDoc(doc(db('ana2'), 'pairs/p1')));
+    await assertSucceeds(getDoc(doc(db('ana2'), 'pairs/p1/parts/ana')));
+    await assertSucceeds(setDoc(doc(db('ana2'), 'pairs/p1/parts/ana2'), part()));
     await assertSucceeds(deleteDoc(doc(db('ana2'), 'pairs/p1/parts/ana')));
+    await assertSucceeds(getDoc(doc(db('ana2'), 'pairs/p1/parts/ana')));                               // gone, and readable as such
   });
 
   it('a lone member can come back too', async () => {

@@ -204,10 +204,12 @@ object PairService {
         store.dispatch() // let the engine catch up with the clock first (cycles, settlements)
         if (store.current.pairs.isEmpty()) { cancel(context); return@withLock }
         if (store.current.pairQuotaBlocked(System.currentTimeMillis())) { schedule(context); return@withLock }
+        var failed = false
         try {
-            reclaim(context)
-            sendCompletions(context)
-            readPartners(context, foreground, force)
+            val out = reclaim(context)
+            val sent = sendCompletions(context, out)
+            failed = out.isNotEmpty() || !sent
+            readPartners(context, foreground, force, out)
             sendPause(context)
             nudge(context)
             clearEnded(context)
@@ -219,21 +221,40 @@ object PairService {
             schedule(context, minDelayMs = RETRY_MS)
             return@withLock
         }
-        schedule(context)
+        schedule(context, minDelayMs = if (failed) RETRY_MS else 0)
     }
 
-    /** After a reinstall or a backup, takes this phone's place back in its pairs, with what it had done, before anything else. */
-    private suspend fun reclaim(context: Context) {
-        val s = store.current
-        s.pairs.filter { !it.ended }.forEach { p ->
-            val back = PairCloud.reclaim(context, p, s.player.name, s.player.level) ?: return@forEach
-            store.dispatch { pairReclaimed(p.id, back.uid, back.mine) }
-        }
+    /** One pair's trouble doesn't hold up the others. False when it failed and has to be tried again. */
+    private suspend fun attempt(what: String, block: suspend () -> Unit): Boolean = try {
+        block()
+        true
+    } catch (e: PairCloud.QuotaExhausted) {
+        throw e
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG, "$what failed", e)
+        false
     }
 
-    private suspend fun sendCompletions(context: Context) {
+    /**
+     * After a reinstall or a backup, takes this phone's place back in its pairs, with what it had done, before anything
+     * else. Returns the pairs where that was cut short: reading them now would look like having been put out of them.
+     */
+    private suspend fun reclaim(context: Context): Set<String> {
         val s = store.current
-        s.pairs.forEach { p ->
+        return s.pairs.filter { !it.ended }.filterNot { p ->
+            attempt("reclaim") {
+                val back = PairCloud.reclaim(context, p, s.player.name, s.player.level) ?: return@attempt
+                store.dispatch { pairReclaimed(p.id, back.uid, back.mine) }
+                if (back.uid != p.myUid) runCatching { PairCloud.forgetPart(context, p.id, p.myUid) }
+            }
+        }.mapTo(mutableSetOf()) { it.id }
+    }
+
+    private suspend fun sendCompletions(context: Context, skip: Set<String>): Boolean {
+        val s = store.current
+        return s.pairs.filter { it.id !in skip }.map { p -> attempt("completion") {
             p.parts.filter { it.doneAt != null && !it.sent }.forEach { part ->
                 val now = System.currentTimeMillis()
                 val bump = now - p.lastBump > BUMP_MS
@@ -243,7 +264,7 @@ object PairService {
                     if (bump) pairBumped(p.id)
                 }
             }
-        }
+        } }.all { it }
     }
 
     /**
@@ -272,9 +293,9 @@ object PairService {
         }
     }
 
-    private suspend fun readPartners(context: Context, foreground: Boolean, force: Set<String>) {
+    private suspend fun readPartners(context: Context, foreground: Boolean, force: Set<String>, skip: Set<String>) {
         val now = System.currentTimeMillis()
-        store.current.activePairs().filter { it.id in force || needsRead(it, now, foreground) }.forEach { p ->
+        store.current.activePairs().filter { it.id !in skip && (it.id in force || needsRead(it, now, foreground)) }.forEach { p ->
             val snap = PairCloud.read(context, p)
             store.dispatch { pairRead(p.id, snap.partnerUid, snap.partnerName, snap.marks, snap.gone, snap.left, snap.pause) }
         }
