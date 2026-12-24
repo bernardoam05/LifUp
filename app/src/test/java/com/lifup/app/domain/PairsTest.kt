@@ -246,7 +246,7 @@ class PairsTest {
 
     @Test fun `coming back under a new id keeps the pair and tells the pause again`() {
         var s = withPair(pair().copy(sentCycles = listOf("2026-11-10"), pauseSent = "2026-11-20/2026-11-25"))
-        s = run(s, "2026-11-11T10:00") { pairReclaimed("p1", "ana2") }
+        s = run(s, "2026-11-11T10:00") { pairReclaimed("p1", "ana2", null) }
         assertEquals("ana2", s.p().myUid)
         assertEquals("rui", s.p().partnerUid)
         assertTrue(s.p().sentCycles.isEmpty())
@@ -418,10 +418,80 @@ class PairsTest {
     @Test fun `a backup put over the game keeps the pairs this phone is in`() {
         val live = withPair(pair().copy(streak = 5))
         val backup = GameState(onboarded = true, plus = true, pairs = listOf(pair().copy(streak = 1), pair().copy(id = "old")))
-        val merged = backup.keepingLive(live)
+        val merged = backup.keepingLive(live, at("2026-11-11T10:00"))
         assertEquals(listOf("p1", "old"), merged.pairs.map { it.id })
         assertEquals(5, merged.pairs.first().streak)
         assertFalse(merged.plus)
+    }
+
+    /** A backup from the evening of the 11th, sequence at 5, put on a new phone on the morning of [day]. */
+    private fun restored(day: String, doneBefore: Boolean = false): GameState {
+        var backup = withPair(pair().copy(streak = 5))
+        if (doneBefore) backup = run(backup, "2026-11-11T18:00") { completePairPart("p1"); pairSent("p1", "2026-11-11") }
+        return run(backup.keepingLive(GameState(), at("${day}T09:00")), "${day}T09:00")
+    }
+    private fun GameState.back(time: String, mine: Map<String, PartnerMark>?, theirs: Map<String, PartnerMark>, uid: String = "ana2") =
+        run(run(this, time) { pairReclaimed("p1", uid, mine) }, time) { pairRead("p1", "rui", "Rui", theirs, gone = false) }
+
+    @Test fun `a backup from before yesterday's mission waits for the cloud, and keeps the sequence`() {
+        val s = restored("2026-11-12")
+        assertNull(s.p().parts.first { it.cycle == "2026-11-11" }.outcome)
+        val back = s.back("2026-11-12T09:01", mapOf("2026-11-11" to mark("2026-11-11T22:00")), mapOf("2026-11-11" to mark("2026-11-11T21:00")))
+        val part = back.p().parts.first { it.cycle == "2026-11-11" }
+        assertEquals(PairOutcome.BOTH, part.outcome)
+        assertTrue(part.xpGained > 0)
+        assertFalse(part.sent) // told again, for a partner who hadn't read it
+        assertEquals(6, back.p().streak)
+        assertEquals("ana2", back.p().myUid)
+        assertEquals(0L, back.p().restoredAt)
+        assertFalse(ToastKind.PAIR_MISSED in toasts(back))
+    }
+
+    @Test fun `a backup from after yesterday's mission sends it again and counts it once`() {
+        val s = restored("2026-11-12", doneBefore = true)
+        val marks = mapOf("2026-11-11" to mark("2026-11-11T18:00"))
+        val reclaimed = run(s, "2026-11-12T09:01") { pairReclaimed("p1", "ana2", marks) }
+        assertFalse(reclaimed.p().parts.first { it.cycle == "2026-11-11" }.sent)
+        assertEquals(s.player.xp, reclaimed.player.xp)
+        assertEquals(6, s.back("2026-11-12T09:01", marks, marks).p().streak)
+    }
+
+    @Test fun `today's mission done before the reinstall is done again without the player`() {
+        val today = mapOf("2026-11-12" to mark("2026-11-12T08:00"))
+        val back = restored("2026-11-12", doneBefore = true).back("2026-11-12T09:01", today, emptyMap())
+        val part = back.p().parts.first { it.cycle == "2026-11-12" }
+        assertEquals(at("2026-11-12T08:00"), part.doneAt)
+        assertEquals(QuestStatus.DONE, part.quest?.status)
+        assertFalse(part.sent)
+        // Under the same id the cloud already has it, and would refuse it twice.
+        assertTrue(restored("2026-11-12").back("2026-11-12T09:01", today, emptyMap(), uid = "ana").p().parts.first { it.cycle == "2026-11-12" }.sent)
+    }
+
+    @Test fun `cycles the backup never saw count as they went`() {
+        val days = listOf("2026-11-11", "2026-11-12", "2026-11-13")
+        val all = days.associateWith { mark("${it}T20:00") }
+        assertEquals(8, restored("2026-11-14").back("2026-11-14T09:01", all, all).p().streak)
+        // The 12th really was missed: on hold there, and back with the 13th, as on the partner's phone.
+        val s = restored("2026-11-14").back("2026-11-14T09:01", all - "2026-11-12", all)
+        assertTrue(ToastKind.PAIR_MISSED in toasts(s))
+        assertEquals(7, s.p().streak)
+        assertEquals("2026-11-13", s.p().recoveredOn)
+    }
+
+    @Test fun `without an answer from the cloud a restored pair settles in the end`() {
+        val s = restored("2026-11-12")
+        assertNull(run(s, "2026-11-13T20:00").p().parts.first { it.cycle == "2026-11-11" }.outcome)
+        assertTrue(ToastKind.PAIR_MISSED in toasts(run(s, "2026-11-13T21:01")))
+        // The old part couldn't be read: what the backup has is all there is.
+        assertEquals(0, s.back("2026-11-12T09:01", null, emptyMap()).p().streak)
+    }
+
+    @Test fun `a save restored by Android marks its pairs once, a live one is left alone`() {
+        val backup = withPair(pair().copy(streak = 5))
+        val s = Engine.run(backup, Ctx(content, at("2026-11-12T09:00"), zone, Random(1)), before = { markPairsRestored() })
+        assertEquals("2026-11-11", s.p().restoredFrom)
+        assertNull(s.p().parts.first { it.cycle == "2026-11-11" }.outcome)
+        assertEquals(PairOutcome.MISSED, run(backup, "2026-11-12T09:00").p().parts.first { it.cycle == "2026-11-11" }.outcome)
     }
 
     @Test fun `an each-their-own pair mission swaps once a cycle, a shared one never`() {

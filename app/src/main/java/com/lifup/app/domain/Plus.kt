@@ -42,11 +42,11 @@ fun Tx.loadSquad(slot: Int) {
 /**
  * A backup put over the running game: what belongs to this install and not to the save stays as it is. CoreQuest+
  * follows the store, and the pairs this phone is in right now win over the backup's older copy of them (pairs only
- * the backup has are kept, for a save moved from another phone).
+ * the backup has are kept, for a save moved from another phone, and squared with the cloud: see [PairQuest.restoredAt]).
  */
-fun GameState.keepingLive(current: GameState): GameState = copy(
+fun GameState.keepingLive(current: GameState, now: Long): GameState = copy(
     plus = current.plus,
-    pairs = current.pairs + pairs.filter { p -> current.pairs.none { it.id == p.id } },
+    pairs = current.pairs + pairs.filter { p -> current.pairs.none { it.id == p.id } }.map { it.fromBackup(now, day) },
     pairSync = current.pairSync,
 )
 

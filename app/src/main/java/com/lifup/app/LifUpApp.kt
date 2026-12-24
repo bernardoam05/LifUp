@@ -1,5 +1,6 @@
 package com.lifup.app
 
+import com.lifup.app.domain.markPairsRestored
 import android.app.Application
 import com.lifup.app.data.GameStore
 import com.lifup.app.data.LegacyImport
@@ -32,7 +33,13 @@ class LifUpApp : Application() {
                 com.lifup.app.ui.CrashUi.report = com.lifup.app.system.CrashLog.read(this)
             }
         }
-        store.catchUp = { s -> com.lifup.app.system.AutoTracker.closing(this, s) }
+        // Android restores the save but never this file: without it, the save may come from another install.
+        val home = File(noBackupFilesDir, "home")
+        store.catchUp = { s ->
+            val closing = com.lifup.app.system.AutoTracker.closing(this, s)
+            if (home.exists()) closing else ({ markPairsRestored(); closing?.invoke(this) })
+        }
+        store.addListener { _, _ -> if (!home.exists()) home.createNewFile() }
         Notifications.createChannels(this)
         SystemSync.onApply(Widgets::refresh)
         SystemSync.install(this, store)

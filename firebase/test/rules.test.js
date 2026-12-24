@@ -115,6 +115,7 @@ describe('pairs', () => {
     await assertSucceeds(updateDoc(doc(db('ana2'), 'pairs/p1'), swap()));
     await assertSucceeds(getDoc(doc(db('ana2'), 'pairs/p1')));
     await assertFails(getDoc(doc(db('ana'), 'pairs/p1')));
+    await assertSucceeds(getDoc(doc(db('ana2'), 'pairs/p1/parts/ana')));                               // what was done before
     await assertSucceeds(setDoc(doc(db('ana2'), 'pairs/p1/parts/ana2'), part()));
     await assertSucceeds(deleteDoc(doc(db('ana2'), 'pairs/p1/parts/ana')));
   });

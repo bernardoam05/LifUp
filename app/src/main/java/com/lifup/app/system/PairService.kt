@@ -186,6 +186,7 @@ object PairService {
     }
 
     private fun needsRead(p: PairQuest, now: Long, foreground: Boolean): Boolean {
+        if (p.restoredAt > 0) return true
         if (foreground && now - p.lastRead > OPEN_READ_MS) return true
         if (!p.joined) return now - p.lastRead > 6 * 3_600_000L - 60_000
         if (p.nudgeDue(now) != null) return true
@@ -221,12 +222,12 @@ object PairService {
         schedule(context)
     }
 
-    /** After a reinstall (a new anonymous id), takes this phone's place back in its pairs before anything else. */
+    /** After a reinstall or a backup, takes this phone's place back in its pairs, with what it had done, before anything else. */
     private suspend fun reclaim(context: Context) {
         val s = store.current
         s.pairs.filter { !it.ended }.forEach { p ->
-            val uid = PairCloud.reclaim(context, p, s.player.name, s.player.level) ?: return@forEach
-            store.dispatch { pairReclaimed(p.id, uid) }
+            val back = PairCloud.reclaim(context, p, s.player.name, s.player.level) ?: return@forEach
+            store.dispatch { pairReclaimed(p.id, back.uid, back.mine) }
         }
     }
 

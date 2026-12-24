@@ -193,26 +193,41 @@ object PairCloud {
         Unit
     }
 
+    /** This phone back in a pair: its id now, and the completions the cloud had from it (null = couldn't be read). */
+    class Back(val uid: String, val mine: Map<String, PartnerMark>?)
+
     /**
      * After a reinstall the anonymous sign-in is a new one, while the pair came back with the backup. Proves this phone
      * was in the pair with its secret, puts the new id in place of [PairQuest.myUid] and starts a fresh part (the old
-     * one's completions can't be copied, since the server stamps them; the partner has already read them). Returns the
-     * new id; null when the id didn't change, or when the pair can't be reclaimed (it changed meanwhile), in which case
+     * one's completions can't be copied, since the server stamps them; they are read before it goes). Returns the id and
+     * those completions; null when there is nothing to take back, or when the pair can't be reclaimed (it changed meanwhile), in which case
      * the next read finds this phone out of it and ends the pair as before.
      */
-    suspend fun reclaim(context: Context, p: PairQuest, name: String, level: Int): String? = call {
+    suspend fun reclaim(context: Context, p: PairQuest, name: String, level: Int): Back? = call {
         val me = uid(context)
-        if (me == p.myUid) return@call null
         val ref = db(context).collection("pairs").document(p.id)
+        val old = ref.collection("parts").document(p.myUid)
+        if (me == p.myUid) {
+            if (p.restoredAt == 0L) return@call null
+            val part = try {
+                old.get(Source.SERVER).await()
+            } catch (e: FirebaseFirestoreException) {
+                // Out of the pair: the read that follows ends it.
+                if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) return@call null else throw e
+            }
+            return@call Back(me, marksOf(part.get("done")))
+        }
         try {
             ref.update(mapOf("members" to listOfNotNull(p.partnerUid, me), "proof" to p.secret, "reclaimed" to p.myUid, "expireAt" to expiry())).await()
         } catch (e: FirebaseFirestoreException) {
             if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED || e.code == FirebaseFirestoreException.Code.NOT_FOUND) return@call null
             throw e
         }
+        // The place is already taken back, which can't be repeated: a failed read must not stop the rest.
+        val mine = runCatching { marksOf(old.get(Source.SERVER).await().get("done")) }.getOrNull()
         ref.collection("parts").document(me).set(partDoc(name, level)).await()
-        runCatching { ref.collection("parts").document(p.myUid).delete().await() }
-        me
+        runCatching { old.delete().await() }
+        Back(me, mine)
     }
 
     /** Tells the partner about this player's pause ("first/last" day), or with null that it is over. */

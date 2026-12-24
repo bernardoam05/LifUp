@@ -321,7 +321,7 @@ fun SettingsScreen(onBack: () -> Unit, openForge: () -> Unit, openPlus: () -> Un
     pendingImport?.let { imported ->
         ConfirmDialog(
             stringResource(R.string.import_), stringResource(R.string.import_confirm_text, imported.player.level, imported.shadows.size), stringResource(R.string.import_),
-            onConfirm = { scope.launch { LifUpApp.store.replace(imported.keepingLive(LifUpApp.store.current)); LifUpApp.store.dispatch() } },
+            onConfirm = { scope.launch { LifUpApp.store.replace(imported.keepingLive(LifUpApp.store.current, System.currentTimeMillis())); LifUpApp.store.dispatch() } },
             onDismiss = { pendingImport = null }, danger = true,
         )
     }

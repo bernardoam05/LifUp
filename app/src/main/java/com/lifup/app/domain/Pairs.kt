@@ -88,7 +88,21 @@ data class PairQuest(
     val partnerPause: String? = null,
     /** This phone's pause as last written to the cloud for this pair ("" = told there is none; null = never told). */
     val pauseSent: String? = null,
+    /**
+     * When this pair came in from a backup (0 = it didn't): past cycles wait for the cloud to say what this phone had
+     * already done (see [pairReclaimed]) before they settle. [restoredFrom] is the day the backup was living in.
+     */
+    val restoredAt: Long = 0,
+    val restoredFrom: String = "",
 )
+
+/** The backup's copy of a pair, to be squared with the cloud before anything in it is held against this player. */
+fun PairQuest.fromBackup(now: Long, day: String) = if (ended || restoredAt > 0) this else copy(restoredAt = now, restoredFrom = day)
+
+/** The whole save came from somewhere else (Android's own backup, a new phone). Runs before the day check. */
+fun Tx.markPairsRestored() {
+    s = s.copy(pairs = s.pairs.map { it.fromBackup(ctx.now, s.day) })
+}
 
 /** Whether [day] (ISO date) falls inside a pause written as "first/last". */
 fun pauseCovers(pause: String?, day: String): Boolean {
@@ -107,10 +121,38 @@ fun GameState.pairsOwedPause(todayKey: String): List<PairQuest> =
 fun Tx.pairPauseSent(id: String, pause: String) = updatePair(id) { it.copy(pauseSent = pause) }
 
 /**
- * This phone took its place back in the pair under a new anonymous id (after a reinstall). Its part in the cloud is a
- * fresh one, so nothing there needs pruning and its pause has to be told again.
+ * This phone is back in the pair after a backup, usually under a new anonymous id (a reinstall). Its part in the cloud
+ * is then a fresh one: nothing there needs pruning, its pause has to be told again, and so do the completions that
+ * haven't settled. [mine]: what this phone had completed, as the cloud had it (null = couldn't be read). Those are done
+ * here too, and the cycles the backup never saw are added, so the sequence comes out as the partner counts it.
  */
-fun Tx.pairReclaimed(id: String, uid: String) = updatePair(id) { it.copy(myUid = uid, sentCycles = emptyList(), pauseSent = null) }
+fun Tx.pairReclaimed(id: String, uid: String, mine: Map<String, PartnerMark>?) {
+    val before = s.pairs.firstOrNull { it.id == id } ?: return
+    val fresh = uid != before.myUid
+    if (fresh) updatePair(id) { p ->
+        p.copy(myUid = uid, sentCycles = emptyList(), pauseSent = null, parts = p.parts.map { if (it.outcome == null) it.copy(sent = false) else it })
+    }
+    if (mine == null || before.restoredAt == 0L) return
+    val from = runCatching { LocalDate.parse(before.restoredFrom) }.getOrNull()
+    if (from != null && before.joined) {
+        // Further back the cloud no longer keeps completions, so their absence would prove nothing.
+        var day = maxOf(from.plusDays(1), ctx.today.minusDays(PairRules.KEEP_CYCLES - 1L))
+        while (day <= ctx.today) {
+            val cycle = day.toString()
+            if (before.isCycleDay(day) && before.deadline(cycle) <= ctx.now && before.parts.none { it.cycle == cycle }) {
+                newPart(before, cycle)?.let { part -> updatePair(id) { it.copy(parts = it.parts + part) } }
+            }
+            day = day.plusDays(1)
+        }
+    }
+    updatePair(id) { p -> p.copy(parts = p.parts.sortedBy { it.cycle }) }
+    val p = s.pairs.first { it.id == id }
+    p.parts.filter { it.outcome == null && it.doneAt == null }.forEach { part ->
+        val at = mine[part.cycle]?.at?.takeIf { it <= p.deadline(part.cycle) } ?: return@forEach
+        // The backup doesn't have what it paid either. Same id: the cloud already has it, and refuses it twice.
+        finishPart(p, part, minOf(at, p.deadline(part.cycle) - 1), sent = !fresh)
+    }
+}
 
 /** Sync bookkeeping: the free quota, the bonus cap and links opened today. */
 @Serializable
@@ -296,6 +338,8 @@ fun Tx.pairRead(id: String, partnerUid: String?, partnerName: String?, marks: Ma
             partnerPause = if (partnerUid != null) partnerPause else p.partnerPause,
             lastRead = ctx.now,
             ended = p.ended || gone,
+            restoredAt = 0,
+            restoredFrom = "",
         )
     }
     ensurePairs()
@@ -400,6 +444,10 @@ internal fun Tx.completePairQuest(questId: String) {
     val p = s.pairOf(questId)?.takeIf { !it.ended && it.joined } ?: return
     val part = p.parts.first { it.quest?.id == questId }
     if (part.doneAt != null || ctx.now >= p.deadline(part.cycle)) return
+    finishPart(p, part, ctx.now)
+}
+
+private fun Tx.finishPart(p: PairQuest, part: PairPart, at: Long, sent: Boolean = false) {
     val def = s.defOf(part.quest?.defId ?: p.defId, content)
     val family = def?.drawGroup()
     val pairBoost = s.passives(content, ctx.now).pairBoost
@@ -413,7 +461,7 @@ internal fun Tx.completePairQuest(questId: String) {
         q.copy(parts = q.parts.map {
             if (it.cycle != part.cycle) it
             else it.copy(
-                doneAt = ctx.now, xpGained = xp, goldGained = gold,
+                doneAt = at, sent = sent, xpGained = xp, goldGained = gold,
                 quest = it.quest?.copy(status = QuestStatus.DONE, progress = maxOf(it.quest.progress, it.quest.target), xpGained = xp, goldGained = gold, doneHour = ctx.clockHour),
             )
         })
@@ -431,9 +479,8 @@ fun Tx.ensurePairs() {
         val cur = s.pairs.first { it.id == p.id }
         val cycle = cur.cycleAt(ctx.now)?.toString()
         if (!cur.ended && cur.joined && cycle != null && cur.parts.none { it.cycle == cycle }) {
-            val def = s.pairDefFor(cur, cycle, content) ?: return@forEach
-            val q = buildQuest(def, s.player.level, QuestOrigin.PAIR, pairQuestId(cur.id, cycle), s.stepOf(def.id), ctx.today)
-            updatePair(p.id) { it.copy(parts = it.parts + PairPart(cycle, q.target, q.xp, q.gold, quest = q)) }
+            val part = newPart(cur, cycle) ?: return@forEach
+            updatePair(p.id) { it.copy(parts = it.parts + part) }
         }
         // Parts from 2.0.20 had no mission of their own yet.
         (if (cur.isRandom) null else s.defOf(cur.defId, content))?.let { def ->
@@ -466,8 +513,16 @@ fun Tx.ensurePairs() {
     }
 }
 
+private fun Tx.newPart(p: PairQuest, cycle: String): PairPart? {
+    val def = s.pairDefFor(p, cycle, content) ?: return null
+    val q = buildQuest(def, s.player.level, QuestOrigin.PAIR, pairQuestId(p.id, cycle), s.stepOf(def.id), ctx.today)
+    return PairPart(cycle, q.target, q.xp, q.gold, quest = q)
+}
+
 private fun Tx.settlePart(id: String, cycle: String) {
     val p = s.pairs.first { it.id == id }
+    // Just back from a backup: the cloud may know this was done. Without an answer for long enough, it settles as is.
+    if (!p.ended && p.restoredAt > 0 && ctx.now < p.restoredAt + PairRules.GIVE_UP_MS) return
     val part = p.parts.first { it.cycle == cycle }
     val deadline = p.deadline(cycle)
     // An ended pair has no partner left to wait for.
